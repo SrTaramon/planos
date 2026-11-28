@@ -135,7 +135,8 @@
     // Un problema con los planos dentro de sus pasos: sus «¿Qué crees que pasará?» (con el plano en el que
     // se pregunta) y sus «¿Y por qué no…?», que son preguntas de entrevista de manual.
     if (unit.kind === 'problem' && hasStepPlans(unit)) {
-      const plans = (key, list) => (list || []).forEach((p, k) => { if (p.predict) out.push(mcq(unit, `${unit.id}:${key}:p${k}`, p.predict, planOf(p))); });
+      // Una pregunta que viene de la escena de antes lleva «card» (p2…): conserva su tarjeta y lo ya repasado.
+      const plans = (key, list) => (list || []).forEach((p, k) => { if (p.predict) out.push(mcq(unit, p.predict.card ? `${unit.id}:${p.predict.card}` : `${unit.id}:${key}:p${k}`, p.predict, planOf(p))); });
       (unit.steps || []).forEach((s) => {
         plans(s.id, s.plans);
         (s.alternatives || []).forEach((a, j) => out.push({ id: `${unit.id}:${s.id}:a${j}`, unitId: unit.id, type: 'qa', front: `¿Por qué no ${a.name}?`, back: a.why }));

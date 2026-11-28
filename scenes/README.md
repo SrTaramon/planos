@@ -57,7 +57,28 @@ solución de ese paso, no un repaso al final. La referencia es `data/units/P04.j
   selección en el servidor» en P04); en `alternatives` van las que se explican con palabras. `name` es lo que
   sigue a «¿Y por qué no…», sin signos de pregunta, y `why` dice por qué no **con un ejemplo concreto**, y
   si la opción es viable en otro caso, cuándo.
-- `final.plans`: el plano completo, animado, junto al resumen (`final.summary`).
+- `final.plans`: el plano completo, animado, junto al resumen (`final.summary`). Sustituye a `final.diagram`.
+- Una pregunta de predecir que viene de la escena de antes (`scenes/Pxx.json`) lleva `"card": "p2"` (el
+  índice del paso de la escena donde estaba): así conserva su tarjeta de repaso y lo que ya se repasó.
+
+### Qué hace que un paso enseñe (lo que pidió quien estudia)
+
+- **El plano enseña la decisión del paso**, no decora: la petición que llega a cualquier copia porque viaja
+  entera, la fila que se escribe en vez de mil, la cola que absorbe el pico, el nodo que cae y lo que sigue
+  funcionando. Si un paso no cambia nada que se pueda ver (requisitos, a veces la API), va sin plano.
+- **Los casos, como pestañas**: lo normal primero y después lo que sale mal o cambia (pico, se cae X, llega
+  un dato nuevo). Con una pregunta de predecir antes de los casos clave.
+- **La opción mala, vista**: si la alternativa tentadora se puede dibujar, va como pestaña, con lo que se
+  rompe marcado. Así se entiende por qué no, no solo se lee.
+- **«¿Y por qué no…?» en casi todos los pasos de diseño**: las 2-3 opciones que de verdad se le ocurrirían a
+  alguien aprendiendo (o que un entrevistador pondría encima de la mesa), cada una con un ejemplo concreto y
+  números. Honestas: si una es viable en otro contexto, se dice cuándo.
+- **Explica lo que se da por sabido.** Si un paso usa una idea que sorprende a quien empieza (que cada
+  servidor tiene su propia RAM y puede guardar ahí el catálogo, que un hash reparte igual, que una cola
+  guarda los mensajes si el consumidor cae…), se explica ahí mismo, en el cuerpo o en `more`, con una
+  analogía y las cifras, y se nombra la lección donde está («lo tienes en la lección "Cache…"»).
+- Los textos de la escena de antes no se pierden: lo que contaban sus pasos pasa a los pies de las
+  pestañas o al cuerpo, sin repetir lo que ya dice el cuerpo.
 - Mismas reglas de dibujo que una escena: cada pieza en el mismo sitio en todas las pestañas de un paso.
 - Las preguntas de predecir y las alternativas entran en el repaso.
 - Comprobar: `node tools/validate.cjs data/units/P04.json` y `node tools/check-scenes.mjs data/units/P04.json --shots <carpeta>`.

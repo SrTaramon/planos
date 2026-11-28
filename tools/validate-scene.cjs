@@ -79,6 +79,7 @@ function checkPlans(plans, w, bad) {
     checkPanel(p.panel, pw, bad);
     checkLegend(p.legend, pw, bad);
     if (p.predict) checkQuestion(p.predict, `${pw}: predict`, bad);
+    if (p.predict?.card != null && !/^p\d{1,2}$/.test(p.predict.card)) bad.push(`${pw}: predict.card (p0, p1…: el paso de la escena de antes de donde viene la pregunta)`);
     if (p.predict && k === plans.length - 1) bad.push(`${pw}: predict no puede ir en el último plano (pregunta por lo que enseña el siguiente)`);
     checkPlan(p, pw, bad);
   });

@@ -83,6 +83,8 @@ for (const f of process.argv.slice(2)) {
       }
     });
     if (!(u.steps || []).some((s) => s.diagram || s.plans)) bad.push('at least one step needs a diagram or plans');
+    const cardIds = [...(u.steps || []).flatMap((s) => s.plans || []), ...(u.final?.plans || [])].map((p) => p.predict?.card).filter(Boolean);
+    if (new Set(cardIds).size !== cardIds.length) bad.push('predict.card repetido');
     if (!u.final || !(u.final.diagram || u.final.plans) || !Array.isArray(u.final.summary) || u.final.summary.length < 3) bad.push('final (diagram or plans + 3+ summary points)');
     else {
       checkDiagram(u.final.diagram, 'final', bad);
