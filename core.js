@@ -119,6 +119,8 @@
   const REVIEW_SIZES = [5, 10, 15];
   const mcq = (unit, id, c, scene) => ({ id, unitId: unit.id, type: 'mcq', front: c.q, options: c.options, answer: c.answer, back: c.explain, scene: scene || c.scene || null });
   // Lo que se dibuja de un paso de escena, sin sus textos: el mini plano de una pregunta de predecir.
+  // Un problema cuyo plano animado va dentro de sus pasos (en vez de una escena aparte al final).
+  const hasStepPlans = (u) => !!u && u.kind === 'problem' && ((u.steps || []).some((s) => Array.isArray(s.plans) && s.plans.length) || !!u.final?.plans?.length);
   const planOf = (st) => (st ? { nodes: st.nodes, links: st.links, flows: st.flows, zones: st.zones, ring: st.ring } : null);
   function cardsOf(unit, scene) {
     const out = [];
@@ -129,6 +131,17 @@
     } else {
       (unit.considerations || []).forEach((c, i) => out.push({ id: `${unit.id}:q${i}`, unitId: unit.id, type: 'qa', front: c.q, back: c.a }));
       (unit.checks || []).forEach((c, i) => out.push(mcq(unit, `${unit.id}:c${i}`, c)));
+    }
+    // Un problema con los planos dentro de sus pasos: sus «¿Qué crees que pasará?» (con el plano en el que
+    // se pregunta) y sus «¿Y por qué no…?», que son preguntas de entrevista de manual.
+    if (unit.kind === 'problem' && hasStepPlans(unit)) {
+      const plans = (key, list) => (list || []).forEach((p, k) => { if (p.predict) out.push(mcq(unit, `${unit.id}:${key}:p${k}`, p.predict, planOf(p))); });
+      (unit.steps || []).forEach((s) => {
+        plans(s.id, s.plans);
+        (s.alternatives || []).forEach((a, j) => out.push({ id: `${unit.id}:${s.id}:a${j}`, unitId: unit.id, type: 'qa', front: `¿Por qué no ${a.name}?`, back: a.why }));
+      });
+      plans('final', unit.final?.plans);
+      return out;
     }
     // Las preguntas de «¿Qué crees que pasará?» de su escena, con el plano de ese paso.
     (scene?.steps || []).forEach((st, i) => { if (st.predict) out.push(mcq(unit, `${unit.id}:p${i}`, st.predict, planOf(st))); });
@@ -230,5 +243,5 @@
     });
   }
 
-  root.PlanosCore = { TZ, SESSION_MIN, REVIEW_LIMIT, REVIEW_SIZES, REST_EVERY, REST_MAX, CARD_MIN, todayKey, addDays, outline, isDone, kindLabel, todayPlan, activityByDay, streakInfo, streak, badges, cardsOf, reviewWeight, reviewPool, reviewSession, reviewSuggested, cardLevel, gradeCard, dailyMessage, idbGet, idbSet };
+  root.PlanosCore = { TZ, SESSION_MIN, REVIEW_LIMIT, REVIEW_SIZES, REST_EVERY, REST_MAX, CARD_MIN, todayKey, addDays, outline, isDone, kindLabel, todayPlan, activityByDay, streakInfo, streak, badges, cardsOf, hasStepPlans, reviewWeight, reviewPool, reviewSession, reviewSuggested, cardLevel, gradeCard, dailyMessage, idbGet, idbSet };
 })(typeof self !== 'undefined' ? self : window);

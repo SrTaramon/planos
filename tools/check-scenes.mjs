@@ -36,12 +36,19 @@ await page.goto(base + 'index.html');
 await page.waitForFunction(() => window.PlanosScene);
 await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
 let problems = 0;
-for (const f of files) {
-  let scene = JSON.parse(readFileSync(f, 'utf8'));
-  // Una unidad (data/units/Lxx.json): se dibujan los mini planos de sus preguntas.
-  const isUnit = !!scene.kind;
-  if (scene.kind) scene = { steps: (scene.checks || []).filter((c) => c.scene).map((c) => c.scene) };
-  if (!scene.steps.length) { console.log(`· ${basename(f)}: nada que dibujar`); continue; }
+// Lo que se dibuja de un fichero: una escena entera, o de una unidad (data/units/Pxx.json) los mini planos
+// de sus preguntas (cada uno por su lado) y los planos de cada paso (las pestañas de un paso comparten encuadre).
+function groupsOf(f) {
+  const data = JSON.parse(readFileSync(f, 'utf8'));
+  const id = basename(f, '.json');
+  if (!data.kind) return [{ name: id, scene: data }];
+  const out = (data.checks || []).filter((c) => c.scene).map((c, k) => ({ name: `checks-${id}-${k + 1}`, scene: { steps: [c.scene] } }));
+  for (const s of data.steps || []) if (s.plans?.length) out.push({ name: `${id}-${s.id}`, scene: { steps: s.plans } });
+  if (data.final?.plans?.length) out.push({ name: `${id}-final`, scene: { steps: data.final.plans } });
+  return out;
+}
+for (const f of files) for (const { name, scene } of groupsOf(f)) {
+  if (!scene.steps.length) { console.log(`· ${name}: nada que dibujar`); continue; }
   const report = await page.evaluate(async (scene) => {
     const app = document.getElementById('app');
     const out = [];
@@ -79,11 +86,11 @@ for (const f of files) {
   }, scene);
   const warnFont = report.minFont < 9 ? [`las etiquetas se leen a ${report.minFont}px en un iPhone: demasiado pequeñas (usa menos columnas)`] : [];
   const all = [...new Set(report.out), ...warnFont];
-  if (all.length) { problems++; console.log(`✗ ${basename(f)} (etiquetas a ${report.minFont}px)\n  - ${all.join('\n  - ')}`); } else console.log(`✓ ${basename(f)} (etiquetas a ${report.minFont}px en un iPhone)`);
+  if (all.length) { problems++; console.log(`✗ ${name} (etiquetas a ${report.minFont}px)\n  - ${all.join('\n  - ')}`); } else console.log(`✓ ${name} (etiquetas a ${report.minFont}px en un iPhone)`);
   if (shots) {
     for (let i = 0; i < scene.steps.length; i++) {
       await page.evaluate(({ scene, i }) => { document.getElementById('app').innerHTML = `<section class="card scene-card"><div class="sc-stage" id="sc-stage">${PlanosScene.svg(scene, i, { still: true })}</div></section>`; }, { scene, i });
-      await page.locator('.sc-stage').screenshot({ path: join(shots, `${isUnit ? 'checks-' : ''}${basename(f, '.json')}-${i + 1}.png`) });
+      await page.locator('.sc-stage').screenshot({ path: join(shots, `${name}-${i + 1}.png`) });
     }
   }
 }

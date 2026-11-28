@@ -1124,10 +1124,140 @@
       ]
     },
     {
+      "short": "En el servidor",
+      "chapter": "technique",
+      "title": "La memoria del propio servidor",
+      "body": "Cada servidor es un ordenador con su propia **RAM**. El programa puede guardar datos en una variable (un `Map` de `id` → ficha) que vive en esa RAM mientras el proceso está encendido. Leerla no sale de la máquina: ni red, ni otro programa, ni disco.\n\n| Dónde está el dato | Una lectura |\n|---|---|\n| En la RAM del propio servidor | ~0,0001 ms (100 ns) |\n| En Redis, en otra máquina | ~0,5 ms (ida y vuelta por la red) |\n| En la base de datos | 1-20 ms |\n\nSi los datos son pocos (la configuración, un catálogo de 100 MB) caben **enteros** en cada servidor, y la base de datos solo se lee al arrancar. A cambio:\n- **Cada servidor tiene su copia**: 10 servidores, 10 copias, que no se ven entre sí.\n- **Se vacía al reiniciar**: se vuelve a cargar al arrancar.\n- **Cada copia se pone al día por su cuenta** cuando el dato cambia.",
+      "more": "**Cuándo merece la pena.** Cuando el dato cabe holgado (100 MB en un servidor de 8 GB son poco más del 1 %), se lee muchísimo y cambia poco: un catálogo, las reglas de negocio, la configuración, la lista de países. Es lo que hace el configurador de PCs (el problema «Compatibilidad de piezas de PC»): cada servidor tiene los 100 MB del catálogo en memoria y ningún clic toca la base de datos.\n\n**Cuándo no.** Datos grandes (10 millones de fichas no caben en cada servidor), que cambian a cada rato (el stock, un saldo) o que tienen que verse igual en todos los servidores al instante: dos servidores con copias distintas pueden dar dos respuestas distintas al mismo usuario en dos clics seguidos.\n\n**Cómo se pone al día cada copia.** Con un TTL corto (cada servidor vuelve a leer cada pocos segundos) o, mejor, con una **versión**: la base de datos guarda un número que sube con cada cambio; cada servidor lo mira a menudo y, si ha cambiado, recarga. Un aviso por una cola o por el pub/sub de Redis hace lo mismo sin esperar.\n\n**Ojo con la memoria del proceso.** Si la cache local crece sin límite, el proceso se queda sin RAM y se cae. Lleva un tamaño máximo y expulsión, como Redis (en Node, una LRU como `lru-cache`).",
+      "callout": {
+        "type": "insight",
+        "text": "Redis es memoria, pero de otra máquina: cada lectura cruza la red. La RAM del propio servidor no: por eso es miles de veces más rápida, y por eso cada servidor tiene la suya."
+      },
+      "changes": [
+        "+ Un Map en la RAM de cada App",
+        "~ Una lectura: ~0,5 ms → ~0,0001 ms"
+      ],
+      "metrics": {
+        "db": 0,
+        "hit": 100,
+        "avg": "0,0001"
+      },
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "users",
+          "label": "Usuarios",
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "app",
+          "kind": "service",
+          "label": "App 1",
+          "at": [
+            1,
+            1.2
+          ],
+          "items": [
+            "Map"
+          ],
+          "mark": "good"
+        },
+        {
+          "id": "app2",
+          "kind": "service",
+          "label": "App 2",
+          "at": [
+            2,
+            1.2
+          ],
+          "items": [
+            "Map"
+          ],
+          "mark": "good"
+        },
+        {
+          "id": "cache",
+          "kind": "cache",
+          "label": "Redis",
+          "at": [
+            0,
+            2.4
+          ],
+          "state": "dim"
+        },
+        {
+          "id": "db",
+          "kind": "db",
+          "label": "Base de datos",
+          "at": [
+            2,
+            2.4
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "users-app",
+          "from": "users",
+          "to": "app"
+        },
+        {
+          "id": "users-app2",
+          "from": "users",
+          "to": "app2"
+        },
+        {
+          "id": "app-cache",
+          "from": "app",
+          "to": "cache",
+          "state": "dim"
+        },
+        {
+          "id": "db-app",
+          "from": "db",
+          "to": "app",
+          "dashed": true
+        },
+        {
+          "id": "db-app2",
+          "from": "db",
+          "to": "app2",
+          "dashed": true
+        }
+      ],
+      "flows": [
+        {
+          "via": [
+            [
+              "users-app",
+              "users-app2"
+            ]
+          ],
+          "kind": "req",
+          "back": "resp",
+          "rate": 2.6
+        },
+        {
+          "via": [
+            [
+              "db-app",
+              "db-app2"
+            ]
+          ],
+          "kind": "write",
+          "rate": 0.25,
+          "pop": true
+        }
+      ]
+    },
+    {
       "short": "Repaso",
       "chapter": "recap",
       "title": "Lo que te llevas",
-      "body": "- Una cache funciona porque unos pocos datos se llevan la mayoría de las lecturas: guardas poco y ahorras mucho.\n- El hit rate manda: con un 90 %, la base de datos ve el 10 % de las lecturas; con un 80 %, el doble.\n- Hay caches en cada capa (navegador, CDN, memoria de la app, Redis o Memcached y la propia base de datos), y cuanto más cerca del usuario, más difícil es invalidarlas.\n- Cache-aside es la opción por defecto; write-through prioriza tener la cache al día, y write-back, escribir rápido a riesgo de perder datos.\n- Pon siempre TTL y piensa en lo que se complica: datos viejos, invalidación, stampede y hot keys.",
+      "body": "- Una cache funciona porque unos pocos datos se llevan la mayoría de las lecturas: guardas poco y ahorras mucho.\n- El hit rate manda: con un 90 %, la base de datos ve el 10 % de las lecturas; con un 80 %, el doble.\n- Hay caches en cada capa (navegador, CDN, memoria de la app, Redis o Memcached y la propia base de datos), y cuanto más cerca del usuario, más difícil es invalidarlas.\n- Cache-aside es la opción por defecto; write-through prioriza tener la cache al día, y write-back, escribir rápido a riesgo de perder datos.\n- Pon siempre TTL y piensa en lo que se complica: datos viejos, invalidación, stampede y hot keys.\n- La cache más rápida es la RAM del propio servidor: si los datos son pocos caben enteros, pero cada servidor tiene su copia y hay que ponerla al día.",
       "callout": {
         "type": "tip",
         "text": "Cuando dibujes una cache, di tres cosas: qué guardas y con qué clave, qué TTL y por qué, y cómo invalidas al escribir. Si hay algo viral, añade cómo evitas el stampede y la hot key."

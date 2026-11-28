@@ -7,7 +7,7 @@ let failed = 0;
 
 // Comprobaciones («Comprueba que lo tienes» en las lecciones, «Ponte a prueba» en los problemas): opción
 // múltiple, con un mini plano opcional (el mismo formato que un paso de escena: nodes, links, flows…).
-const { checkQuestion, checkMini } = require('./validate-scene.cjs');
+const { checkQuestion, checkMini, checkPlans } = require('./validate-scene.cjs');
 function checkChecks(list, bad) {
   (Array.isArray(list) ? list : []).forEach((c, i) => {
     checkQuestion(c, 'check ' + i, bad);
@@ -70,10 +70,24 @@ for (const f of process.argv.slice(2)) {
       str(s.body, `step ${i} body`, 80);
       if (s.hints && !Array.isArray(s.hints)) bad.push(`step ${i} hints`);
       checkDiagram(s.diagram, `step ${i}`, bad);
+      // El plano animado de ese paso, con pestañas para sus casos (ver scenes/README.md, «Problemas»).
+      if (s.plans != null) checkPlans(s.plans, `step ${i}`, bad);
+      if (s.plans && s.diagram) bad.push(`step ${i}: o plans o diagram, no los dos (contarían lo mismo dos veces)`);
+      if (s.more != null && (typeof s.more !== 'string' || !s.more.trim() || s.more.length > 1800)) bad.push(`step ${i} more (1-1800)`);
+      if (s.alternatives != null) {
+        if (!Array.isArray(s.alternatives) || !s.alternatives.length || s.alternatives.length > 4) bad.push(`step ${i} alternatives (1-4)`);
+        else s.alternatives.forEach((a, j) => {
+          if (!a || !a.name || [...a.name].length > 80 || /^[¿¡]|\?$/.test(a.name.trim())) bad.push(`step ${i} alternative ${j} name (1-80, sin «¿…?»: se lee «¿Y por qué no …?»)`);
+          if (!a || !a.why || [...a.why].length < 60 || [...a.why].length > 600) bad.push(`step ${i} alternative ${j} why (60-600)`);
+        });
+      }
     });
-    if (!(u.steps || []).some((s) => s.diagram)) bad.push('at least one step needs a diagram');
-    if (!u.final || !u.final.diagram || !Array.isArray(u.final.summary) || u.final.summary.length < 3) bad.push('final (diagram + 3+ summary points)');
-    else checkDiagram(u.final.diagram, 'final', bad);
+    if (!(u.steps || []).some((s) => s.diagram || s.plans)) bad.push('at least one step needs a diagram or plans');
+    if (!u.final || !(u.final.diagram || u.final.plans) || !Array.isArray(u.final.summary) || u.final.summary.length < 3) bad.push('final (diagram or plans + 3+ summary points)');
+    else {
+      checkDiagram(u.final.diagram, 'final', bad);
+      if (u.final.plans != null) checkPlans(u.final.plans, 'final', bad);
+    }
     if (!Array.isArray(u.considerations) || !u.considerations.length) bad.push('considerations');
     (u.considerations || []).forEach((c, i) => { if (!c.q || !c.a) bad.push('consideration ' + i); });
     if (u.checks != null && (!Array.isArray(u.checks) || u.checks.length > 5)) bad.push('checks (0-5)');

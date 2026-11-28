@@ -29,7 +29,8 @@ function check(file) {
   });
   if (sc.legend && typeof sc.legend === 'object') for (const [k, v] of Object.entries(sc.legend)) { if (!PACKETS.includes(k)) bad.push(`legend: tipo "${k}"`); if (len(v) > 24) bad.push(`legend ${k}: max 24`); }
   const steps = Array.isArray(sc.steps) ? sc.steps : [];
-  if (steps.length < 5 || steps.length > 10) bad.push('steps: 5-10');
+  const maxSteps = sc.lesson ? 12 : 10;
+  if (steps.length < 5 || steps.length > maxSteps) bad.push(`steps: 5-${maxSteps}`);
   if (Array.isArray(sc.goals)) sc.goals.forEach((g, i) => { if (!g.text || len(g.text) > 70) bad.push(`goal ${i}: text (1-70)`); if (!(g.step >= 1 && g.step <= steps.length)) bad.push(`goal ${i}: step 1-${steps.length}`); });
   steps.forEach((st, i) => {
     const w = `paso ${i + 1}`;
@@ -42,16 +43,45 @@ function check(file) {
     if (st.callout && (!CALLOUTS.includes(st.callout.type) || !st.callout.text || len(st.callout.text) > 220)) bad.push(`${w}: callout (type ${CALLOUTS.join('|')}, text 1-220)`);
     if (st.changes && (!Array.isArray(st.changes) || st.changes.length > 4 || st.changes.some((c) => !/^[+~−-] \S/.test(c) || len(c) > 70))) bad.push(`${w}: changes (max 4, «+ x», «~ x» o «− x», max 70)`);
     if (st.metrics) for (const k of Object.keys(st.metrics)) if (!mids.has(k)) bad.push(`${w}: metric desconocida "${k}"`);
-    if (st.panel) {
-      if (!Array.isArray(st.panel.rows) || !st.panel.rows.length || st.panel.rows.length > 5) bad.push(`${w}: panel.rows (1-5)`);
-      else st.panel.rows.forEach((r, k) => { if (!r.text || len(r.text) > 60) bad.push(`${w}: panel row ${k} (1-60)`); if (r.tone && !['good', 'bad'].includes(r.tone)) bad.push(`${w}: panel row ${k} tone good|bad`); });
-      if (st.panel.title && len(st.panel.title) > 40) bad.push(`${w}: panel.title (max 40)`);
-    }
+    checkPanel(st.panel, w, bad);
     if (st.predict) checkQuestion(st.predict, `${w}: predict`, bad);
     if (st.predict && i === steps.length - 1) bad.push(`${w}: predict no puede ir en el último paso (pregunta por lo que enseña el siguiente)`);
     checkPlan(st, w, bad);
   });
   return bad;
+}
+
+// La pizarra de un paso: una cuenta o una comparación debajo del plano.
+function checkPanel(panel, w, bad) {
+  if (!panel) return;
+  if (!Array.isArray(panel.rows) || !panel.rows.length || panel.rows.length > 5) bad.push(`${w}: panel.rows (1-5)`);
+  else panel.rows.forEach((r, k) => { if (!r.text || len(r.text) > 60) bad.push(`${w}: panel row ${k} (1-60)`); if (r.tone && !['good', 'bad'].includes(r.tone)) bad.push(`${w}: panel row ${k} tone good|bad`); });
+  if (panel.title && len(panel.title) > 40) bad.push(`${w}: panel.title (max 40)`);
+}
+function checkLegend(legend, w, bad) {
+  if (!legend) return;
+  if (typeof legend !== 'object') { bad.push(`${w}: legend`); return; }
+  for (const [k, v] of Object.entries(legend)) { if (!PACKETS.includes(k)) bad.push(`${w}: legend, tipo "${k}"`); if (!v || len(v) > 24) bad.push(`${w}: legend ${k} (1-24)`); }
+}
+// Los planos de un paso de problema (o del plano completo): 1-4 pestañas sobre el mismo encuadre.
+// Cada una es un paso de escena con su nombre (label), su pie (caption) y, si quiere, una pregunta de
+// predecir sobre la pestaña siguiente.
+function checkPlans(plans, w, bad) {
+  if (!Array.isArray(plans) || !plans.length || plans.length > 4) { bad.push(`${w}: plans (1-4)`); return; }
+  const labels = new Set();
+  plans.forEach((p, k) => {
+    const pw = `${w}, plano ${k + 1}`;
+    if (!p || typeof p !== 'object') { bad.push(pw); return; }
+    if (!p.label || len(p.label) > 24) bad.push(`${pw}: label (1-24)`);
+    if (labels.has(p.label)) bad.push(`${pw}: label repetido`);
+    labels.add(p.label);
+    if (!p.caption || len(p.caption) > 420) bad.push(`${pw}: caption (1-420, ahora ${len(p.caption)})`);
+    checkPanel(p.panel, pw, bad);
+    checkLegend(p.legend, pw, bad);
+    if (p.predict) checkQuestion(p.predict, `${pw}: predict`, bad);
+    if (p.predict && k === plans.length - 1) bad.push(`${pw}: predict no puede ir en el último plano (pregunta por lo que enseña el siguiente)`);
+    checkPlan(p, pw, bad);
+  });
 }
 
 // Una pregunta de opción múltiple: la de predecir en una escena, o una comprobación de una unidad.
@@ -126,7 +156,7 @@ function checkMini(plan, w, bad) {
   if (!plan || typeof plan !== 'object') { bad.push(`${w}: scene`); return; }
   checkPlan(plan, w, bad);
 }
-module.exports = { check, checkQuestion, checkPlan, checkMini };
+module.exports = { check, checkQuestion, checkPlan, checkMini, checkPlans };
 if (require.main !== module) return;
 let failed = 0;
 for (const f of process.argv.slice(2)) {

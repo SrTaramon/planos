@@ -17,6 +17,7 @@
     mark: '<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" fill="var(--blue)"/><path d="M8 9h7v6H8zM19 9h7v6h-7zM13.5 22h7v4h-7z" fill="none" stroke="var(--on-blue)" stroke-width="1.8"/><path d="M11.5 15v3.5h11V15M17 18.5V22" fill="none" stroke="var(--on-blue)" stroke-width="1.8"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7.5L7 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
     chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     route: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -424,7 +425,10 @@
       u.steps.forEach((s, i) => {
         if (i > st.at && !st.all) return;
         parts.push(`Paso ${i + 1}. ${s.title}.`, 'Piénsalo antes de seguir. ' + plain(s.think));
-        if (st.seen.has(s.id) || st.all) parts.push(plain(s.body));
+        if (st.seen.has(s.id) || st.all) {
+          parts.push(plain(s.body));
+          for (const a of s.alternatives || []) parts.push(`¿Y por qué no ${plain(a.name)}? ${plain(a.why)}`);
+        }
       });
       if (st.at >= u.steps.length || st.all) parts.push('El plano completo.', ...u.final.summary.map(plain));
     }
@@ -516,7 +520,7 @@
           ? [u.hook, ...S.scenes[u.id].steps.map((st) => `${st.title}. ${st.body} ${st.callout?.text || ''} ${st.more || ''}`), ...(u.glossary || []).map((g) => `${g.term}: ${g.def}`)].join('\n')
           : u.kind === 'lesson'
           ? [u.hook, ...u.sections.map((s) => `${s.heading}. ${s.body} ${s.callout?.text || ''}`), ...(u.glossary || []).map((g) => `${g.term}: ${g.def}`), ...u.keyIdeas].join('\n')
-          : [u.original, u.story, ...u.steps.map((s) => `${s.title}. ${s.think} ${s.body}`), ...u.considerations.map((c) => `${c.q} ${c.a}`), ...u.final.summary].join('\n');
+          : [u.original, u.story, ...u.steps.map((s) => `${s.title}. ${s.think} ${s.body} ${s.more || ''} ${(s.plans || []).map((p) => p.caption).join(' ')} ${(s.alternatives || []).map((a) => `${a.name}: ${a.why}`).join(' ')}`), ...u.considerations.map((c) => `${c.q} ${c.a}`), ...u.final.summary].join('\n');
         const flat = plain(text).replace(/\s+/g, ' ');
         docs.push({ id: u.id, title: u.title, text: flat, key: fold(flat), titleKey: fold(u.title) });
       }
@@ -849,15 +853,17 @@
       return `<li class="ch-${kind}"><span class="sg" aria-label="${{ add: 'Nuevo', mod: 'Cambia', del: 'Se quita' }[kind]}">${m[1] === '-' ? '−' : m[1]}</span><span>${inline(m[2])}</span></li>`;
     }).join('') + '</ul></div>';
   }
+  const legendItems = (sc, i) => PlanosScene.legend(sc, i).map((l) => `<span class="lg-i"><span class="lg lg-${esc(l.kind)}" aria-hidden="true"></span>${esc(l.label)}</span>`).join('');
+  const panelHtml = (panel) => (panel && Array.isArray(panel.rows)
+    ? `<div class="sc-panel">${panel.title ? `<span class="mono-label">${esc(panel.title)}</span>` : ''}<ul>${panel.rows.map((r) => `<li class="${r.tone ? 't-' + esc(r.tone) : ''}">${inline(r.text)}</li>`).join('')}</ul></div>` : '');
   function sceneInner(sc, i) {
     const st = sc.steps[i];
     const n = sc.steps.length;
     const still = reducedMotion();
     const ctrl = (still ? '' : `<button class="icon-btn sm" data-act="sc-pause" aria-label="${S.sc.paused ? 'Seguir la animación' : 'Pausar la animación'}">${S.sc.paused ? ICON.play : ICON.pause}</button>`) +
       `<button class="icon-btn sm" data-act="sc-replay" aria-label="Volver a empezar la animación">${ICON.replay}</button>`;
-    const legend = PlanosScene.legend(sc, i).map((l) => `<span class="lg-i"><span class="lg lg-${esc(l.kind)}" aria-hidden="true"></span>${esc(l.label)}</span>`).join('');
-    const panel = st.panel && Array.isArray(st.panel.rows)
-      ? `<div class="sc-panel">${st.panel.title ? `<span class="mono-label">${esc(st.panel.title)}</span>` : ''}<ul>${st.panel.rows.map((r) => `<li class="${r.tone ? 't-' + esc(r.tone) : ''}">${inline(r.text)}</li>`).join('')}</ul></div>` : '';
+    const legend = legendItems(sc, i);
+    const panel = panelHtml(st.panel);
     const steps = sc.steps.map((s, k) => `<li><button data-act="sc-go" data-i="${k}" class="${k === i ? 'on' : k < i ? 'past' : ''}"${k === i ? ' aria-current="step"' : ''}><span class="d">${k + 1}</span><span class="s">${esc(s.short)}</span></button></li>`).join('');
     const call = st.callout && st.callout.text ? `<div class="sc-call c-${esc(st.callout.type || 'insight')}"><span class="mono-label">${SC_CALLOUT[st.callout.type] || 'Idea clave'}</span><div class="prose">${md(st.callout.text)}</div></div>` : '';
     let predict = '';
@@ -886,7 +892,7 @@
       (legend ? `<div class="sc-legend">${legend}</div>` : '') + panel +
       `<ol class="sc-steps" aria-label="Pasos">${steps}</ol>` +
       `<div class="prose sc-body">${md(st.body)}</div>` + call +
-      (st.more ? `<details class="sc-more"><summary><span>Saber más</span>${ICON.chev}</summary><div class="prose">${md(st.more)}</div></details>` : '') +
+      (st.more ? `<details class="sc-more" id="more-${esc(S.sc?.id || '')}-${i}"><summary><span>Saber más</span>${ICON.chev}</summary><div class="prose">${md(st.more)}</div></details>` : '') +
       predict + changesList(st.changes) +
       `<div class="sc-nav"><button class="btn alt small" data-act="sc-prev" ${i === 0 ? 'disabled' : ''}>${ICON.back}Atrás</button>${next}</div>`;
   }
@@ -896,19 +902,33 @@
     return `<section class="card scene-card" id="scene-card" aria-labelledby="scene-h">${sceneInner(sc, S.sc.i)}</section>`;
   }
   let sceneObserver = null;
+  let miniObserver = null;
   let minis = [];
+  // Los planos pequeños (de una pregunta) y los de los pasos de un problema. Solo se mueven los que se ven.
   function mountMinis() {
     minis.forEach((m) => m.stop());
     minis = [];
+    if (miniObserver) { miniObserver.disconnect(); miniObserver = null; }
     if (reducedMotion()) return;
-    for (const el of app.querySelectorAll('.mini-stage')) {
+    const u = S.view.name === 'unit' ? content(S.view.id) : null;
+    const byEl = new Map();
+    for (const el of app.querySelectorAll('.mini-stage, .plan-stage')) {
       const svg = el.querySelector('svg');
-      let plan = null;
-      try { plan = JSON.parse(el.dataset.mini); } catch (e) { plan = null; }
-      if (!svg || !plan) continue;
-      const a = new PlanosScene.Animator(svg, { steps: [plan] }, 0);
+      let sc = null;
+      let k = 0;
+      if (el.dataset.mini) { try { sc = { steps: [JSON.parse(el.dataset.mini)] }; } catch (e) { sc = null; } }
+      else if (el.dataset.plan && u) { const plans = plansOf(u, el.dataset.plan); k = Number(el.dataset.k) || 0; sc = plans ? { steps: plans } : null; }
+      if (!svg || !sc || !sc.steps[k]) continue;
+      const a = new PlanosScene.Animator(svg, sc, k);
       a.start();
       minis.push(a);
+      byEl.set(el, a);
+    }
+    if ('IntersectionObserver' in window && byEl.size) {
+      miniObserver = new IntersectionObserver((entries) => {
+        for (const e of entries) { const a = byEl.get(e.target); if (!a) continue; if (e.isIntersecting) a.resume(); else a.pause(); }
+      });
+      for (const el of byEl.keys()) miniObserver.observe(el);
     }
   }
   function mountScene() {
@@ -1139,6 +1159,7 @@
   }
 
   // ---------- unit pages ----------
+  const freshUi = () => ({ checks: {}, hints: {}, ask: '', tabs: {}, pAns: {}, askStep: {} });
   async function openUnit(id, from) {
     if (!isReady(id)) return;
     ttsStop();
@@ -1146,7 +1167,7 @@
     const sc = await loadScene(id);
     S.sc = sc ? { id, i: Math.max(0, Math.min(sc.steps.length - 1, Number(prog(id)?.sceneAt) || 0)), paused: false, anim: null, answers: {} } : null;
     S.view = { name: 'unit', id, from: from || null };
-    S.ui = { checks: {}, hints: {}, ask: '' };
+    S.ui = freshUi();
     if (!prog(id)) saveProgress(id, { status: 'started' });
     render();
     window.scrollTo(0, 0);
@@ -1158,7 +1179,7 @@
     if (from === '@search') { openSearch(); return; }
     if (from === '@progress') { openProgress(null); return; }
     if (from === '@review' && S.rev) { S.view = { name: 'review' }; render(); window.scrollTo(0, 0); return; }
-    if (from && content(from)) { S.view = { name: 'unit', id: from, from: null }; S.ui = { checks: {}, hints: {}, ask: '' }; render(); window.scrollTo(0, 0); return; }
+    if (from && content(from)) { S.view = { name: 'unit', id: from, from: null }; S.ui = freshUi(); render(); window.scrollTo(0, 0); return; }
     S.view = { name: 'home' };
     S.rev = null;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not important */ }
@@ -1261,14 +1282,69 @@
     return unitHead(u) + `<p class="lead">${inline(u.hook)}</p>` + sceneCard(u) + sections + gloss + checksBlock(u) + ideas + res + feelBlock(u) + askBlock();
   }
 
+  // ---------- problemas: el plano animado dentro de cada paso ----------
+  const plansOf = (u, key) => (key === 'final' ? u.final?.plans : u.steps.find((s) => s.id === key)?.plans) || null;
+  // El plano de un paso: una pestaña por caso (lo normal, un pico, se cae Redis…) sobre el mismo encuadre,
+  // con su pie. Una pestaña puede preguntar qué pasará en la siguiente antes de enseñarla.
+  function plansBlock(key, plans) {
+    if (!Array.isArray(plans) || !plans.length) return '';
+    const k = Math.max(0, Math.min(plans.length - 1, S.ui.tabs?.[key] || 0));
+    const p = plans[k];
+    const sc = { steps: plans, legend: p.legend };
+    const tabs = plans.length > 1
+      ? `<div class="pl-tabs" role="tablist" aria-label="Casos de este plano">${plans.map((x, j) => `<button role="tab" aria-selected="${j === k}" data-act="plan-tab" data-key="${esc(key)}" data-k="${j}"><span class="d">${j + 1}</span>${esc(x.label)}</button>`).join('')}</div>`
+      : `<span class="mono-label pl-one">${esc(p.label)}</span>`;
+    const legend = legendItems(sc, k);
+    let predict = '';
+    let next = '';
+    if (k < plans.length - 1) {
+      const q = p.predict;
+      const chosen = S.ui.pAns?.[`${key}:${k}`];
+      const answered = Number.isInteger(chosen);
+      if (q) {
+        const opts = q.options.map((o, j) => {
+          let cls = 'opt';
+          if (answered && j === q.answer) cls += ' right';
+          else if (answered && j === chosen) cls += ' wrong';
+          return `<button class="${cls}" data-act="plan-predict" data-key="${esc(key)}" data-i="${k}" data-k="${j}" ${answered ? 'disabled' : ''}><span class="k">${'ABCD'[j]}</span><span>${inline(o)}</span></button>`;
+        }).join('');
+        predict = `<div class="sc-predict"><span class="mono-label">¿Qué crees que pasará?</span><p class="q">${inline(q.q)}</p>${opts}` +
+          (answered ? `<div class="explain prose">${chosen === q.answer ? '<p><strong>Eso es.</strong></p>' : '<p><strong>No exactamente.</strong> Míralo en la pestaña siguiente.</p>'}${md(q.explain)}</div>` : '') + '</div>';
+      }
+      next = `<div class="row-actions pl-next"><button class="btn alt small" data-act="plan-tab" data-key="${esc(key)}" data-k="${k + 1}">${q && answered ? 'Verlo' : 'Siguiente caso'}: ${esc(plans[k + 1].label)}${ICON.chev}</button></div>`;
+    }
+    return `<figure class="splan" id="plan-${esc(key)}">${tabs}` +
+      `<div class="sc-stage plan-stage" data-plan="${esc(key)}" data-k="${k}">${PlanosScene.svg(sc, k, { still: reducedMotion(), label: p.label })}</div>` +
+      (legend ? `<div class="sc-legend">${legend}</div>` : '') + panelHtml(p.panel) +
+      `<figcaption class="prose">${md(p.caption)}</figcaption>${predict}${next}</figure>`;
+  }
+  // Las opciones descartadas, plegadas: se lee la pregunta, se piensa y se abre.
+  function altsBlock(s) {
+    const alts = Array.isArray(s.alternatives) ? s.alternatives : [];
+    if (!alts.length) return '';
+    return `<div class="alts"><span class="mono-label">¿Y por qué no…?</span>${alts.map((a, j) =>
+      `<details class="wn" id="alt-${esc(s.id)}-${j}"><summary><span>…${inline(a.name)}?</span>${ICON.chev}</summary><div class="prose">${md(a.why)}</div></details>`).join('')}</div>`;
+  }
+  function askStepBlock(u, s) {
+    const note = (problemState(u).notes[s.id] || '').trim();
+    return `<details class="ask-step" id="ask-${esc(s.id)}"><summary>${ICON.chat}<span>Comentarlo con Claude</span>${ICON.chev}</summary>` +
+      `<div class="ask-step-in"><p class="muted">Se abre Claude con el encargo, lo decidido hasta aquí, ${note ? 'tus notas ' : ''}y la solución de este paso. ` +
+      `${note ? 'Si no escribes nada, revisa tus notas frente a la solución.' : 'Si no escribes nada, te lo explica de otra forma y te pone a prueba.'}</p>` +
+      `<label class="sr" for="as-${esc(s.id)}">Tu duda sobre este paso</label><textarea id="as-${esc(s.id)}" data-fk="as-${esc(s.id)}" data-ask-step="${esc(s.id)}" placeholder="Tu duda (opcional). Por ejemplo: ¿y si el catálogo no cupiera en memoria?">${esc(S.ui.askStep?.[s.id] || '')}</textarea>` +
+      `<div class="row-actions"><button class="btn small" data-act="ask-step" data-step="${esc(s.id)}">Abrir en Claude</button></div></div></details>`;
+  }
+
   // El final de un problema: la solución en acción (o el plano estático), «Ponte a prueba» y, plegado, lo demás.
   function problemEnd(u) {
     const plan = `<div class="prose"><ul class="ideas">${u.final.summary.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></div>`;
-    const top = sceneCard(u)
+    const integrated = C.hasStepPlans(u);
+    const top = integrated
+      ? `<section class="card final-plan"><div class="sec-head"><h2>El plano completo</h2><span class="muted">Todo junto</span></div>${u.final.plans ? plansBlock('final', u.final.plans) : diagram(u.final.diagram, u.id)}<div class="final-sum">${plan}</div></section>`
+      : sceneCard(u)
       ? sceneCard(u)
       : `<section class="card"><div class="sec-head"><h2>El plano completo</h2></div>${diagram(u.final.diagram, u.id)}<div style="margin-top:14px">${plan}</div></section>`;
     const more = [];
-    if (sceneCard(u)) more.push(`<details class="more-item"><summary><span>El plano completo <small>el diagrama y el resumen</small></span>${ICON.chev}</summary>${diagram(u.final.diagram, u.id)}<div style="margin-top:12px">${plan}</div></details>`);
+    if (!integrated && sceneCard(u)) more.push(`<details class="more-item"><summary><span>El plano completo <small>el diagrama y el resumen</small></span>${ICON.chev}</summary>${diagram(u.final.diagram, u.id)}<div style="margin-top:12px">${plan}</div></details>`);
     more.push(`<details class="more-item"><summary><span>Las preguntas de la web <small>${u.considerations.length}, con su respuesta</small></span>${ICON.chev}</summary>${u.considerations.map((c) => `<details class="qa"><summary><span>${inline(c.q)}</span>${ICON.chev}</summary><div class="prose">${md(c.a)}</div></details>`).join('')}</details>`);
     more.push(`<details class="more-item"><summary><span>En la entrevista <small>lo que no puede faltar</small></span>${ICON.chev}</summary><ul class="ideas">${u.interview.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></details>`);
     if (u.resources.length) more.push(`<details class="more-item"><summary><span>Para profundizar <small>lo que recomienda systemdesign.io</small></span>${ICON.chev}</summary><ul class="res">${u.resources.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title || r.url)}</a>${r.label ? ` <small>· ${esc(r.label)}</small>` : ''}</li>`).join('')}</ul></details>`);
@@ -1303,8 +1379,10 @@
           (!seen || note ? `<label class="sr" for="n-${esc(s.id)}">Tus notas</label><textarea class="notes" id="n-${esc(s.id)}" data-fk="n-${esc(s.id)}" data-note="${esc(s.id)}" placeholder="Apunta tus ideas (opcional, solo para ti)">${esc(note)}</textarea>` : '') +
           hints + (!seen ? `<div class="row-actions">${moreHints}<button class="btn small" data-act="reveal" data-step="${esc(s.id)}">Ver cómo se hace</button></div>` : '') + '</div>';
         const reveal = seen
-          ? `<div class="reveal"><div class="prose">${md(s.body)}</div>${diagram(s.diagram, u.id)}</div>` +
-            (i === st.at && !st.all ? `<div class="row-actions"><button class="btn small" data-act="advance">${i === u.steps.length - 1 ? 'Ver el plano completo' : 'Siguiente paso'}</button></div>` : '')
+          ? `<div class="reveal">${plansBlock(s.id, s.plans)}<div class="prose">${md(s.body)}</div>${s.plans ? '' : diagram(s.diagram, u.id)}` +
+            (s.more ? `<details class="sc-more" id="more-${esc(u.id)}-${esc(s.id)}"><summary><span>Saber más</span>${ICON.chev}</summary><div class="prose">${md(s.more)}</div></details>` : '') +
+            `${altsBlock(s)}${askStepBlock(u, s)}</div>` +
+            (i === st.at && !st.all ? `<div class="row-actions"><button class="btn small" data-act="advance">${i === u.steps.length - 1 ? 'Terminar: el plano completo' : 'Siguiente paso'}</button></div>` : '')
           : '';
         body = `<div class="sb">${think}${reveal}</div>`;
       }
@@ -1322,11 +1400,14 @@
   function render() {
     const fk = document.activeElement?.dataset?.fk;
     const caret = document.activeElement?.selectionStart;
+    // Lo que tenías desplegado sigue desplegado (cambiar de pestaña o pedir una pista vuelve a pintar).
+    const openIds = [...app.querySelectorAll('details[open][id]')].map((d) => d.id);
     if (S.view.name === 'unit') {
       const u = content(S.view.id);
       if (!u) { S.view = { name: 'home' }; renderHome(); return; }
       const y = window.scrollY;
       app.innerHTML = u.kind === 'problem' ? problemPage(u) : lessonPage(u);
+      for (const id of openIds) { const d = document.getElementById(id); if (d) d.open = true; }
       window.scrollTo(0, y);
     } else if (S.view.name === 'review' && S.rev) {
       app.innerHTML = reviewPage();
@@ -1338,6 +1419,7 @@
       S.view = { name: 'home' };
       renderHome();
     }
+    for (const id of openIds) { const d = document.getElementById(id); if (d) d.open = true; }
     mountScene();
     if (fk) {
       const el = app.querySelector(`[data-fk="${fk}"]`);
@@ -1380,19 +1462,73 @@
     return true;
   }
 
-  // Dudas: se abre Claude con la pregunta y el contexto de la unidad.
+  // Dudas: se abre Claude con la pregunta y todo el contexto (lo que se está viendo, tus notas y la solución).
+  const clip = (t, n) => { const x = String(t ?? '').replace(/\n{3,}/g, '\n\n').trim(); return x.length > n ? x.slice(0, n - 1).trimEnd() + '…' : x; };
+  const PROMPT_HEAD = 'Estoy aprendiendo system design desde lo básico con una app (en español, con los términos técnicos en inglés).';
+  const PROMPT_TAIL = 'Contéstame claro y al grano, en menos de 250 palabras, con un ejemplo o una analogía distinta a la de la app. Si en lo que pienso hay un error de concepto, dímelo directamente.';
+  const altText = (s) => (s.alternatives || []).map((a) => `- ¿Por qué no ${a.name}? ${clip(a.why, 260)}`).join('\n');
+  // Sobre un paso de un problema.
+  function stepPrompt(u, s, q) {
+    const st = problemState(u);
+    const i = u.steps.indexOf(s);
+    const note = (st.notes[s.id] || '').trim();
+    const before = u.steps.slice(0, i).map((x, k) => `${k + 1}. ${x.title}`).join('\n');
+    const plans = (s.plans || []).map((p) => `- ${p.label}: ${clip(plain(p.caption), 220)}`).join('\n');
+    const ask = q
+      ? `Mi duda: ${q}`
+      : note
+        ? 'Compara lo que pensé con la solución: qué tenía bien, qué me faltaba y si hay algún error de concepto. Después hazme una pregunta que me obligue a aplicar la idea a un caso nuevo (no me des la respuesta hasta que conteste).'
+        : 'Ayúdame a entender este paso de verdad: la idea clave con otro ejemplo, por qué las otras opciones son peores, y al final una pregunta para comprobar que lo tengo (no me des la respuesta hasta que conteste).';
+    return [
+      `${PROMPT_HEAD} Estoy resolviendo un problema de diseño paso a paso: «${u.title}» (${u.original}).`,
+      `El encargo:\n${clip(plain(u.story), 500)}`,
+      before ? `Lo decidido en los pasos anteriores:\n${before}` : '',
+      `Ahora estoy en el paso ${i + 1} de ${u.steps.length}: «${s.title}».\nLa pregunta del paso: ${clip(plain(s.think), 400)}`,
+      `Lo que pensé yo: ${note ? clip(note, 700) : '(no apunté nada)'}`,
+      `La solución de la app para este paso:\n${clip(s.body, q ? 1400 : 1700)}`,
+      plans ? `Lo que enseña su plano animado:\n${plans}` : '',
+      s.alternatives?.length ? `Lo que la app descarta y por qué:\n${altText(s)}` : '',
+      ask,
+      PROMPT_TAIL,
+    ].filter(Boolean).join('\n\n');
+  }
+  // Sobre la unidad entera (la caja del final).
+  function unitPrompt(u, q) {
+    if (u.kind === 'lesson') {
+      const sc = isSceneLesson(u) ? S.scenes[u.id] : null;
+      const at = sc ? Math.max(0, Math.min(sc.steps.length - 1, S.sc?.id === u.id ? S.sc.i : 0)) : 0;
+      const ctx = sc
+        ? `Los pasos de la lección:\n${sc.steps.map((x, k) => `${k + 1}. ${x.title}`).join('\n')}\n\nVoy por el paso ${at + 1}, «${sc.steps[at].title}», que dice:\n${clip(sc.steps[at].body, 1100)}${sc.steps[at].more ? '\n\nY en «Saber más»:\n' + clip(sc.steps[at].more, 700) : ''}`
+        : `Sus apartados: ${u.sections.map((x) => x.heading).join(' · ')}`;
+      return [`${PROMPT_HEAD} Lección: «${u.title}».`, clip(plain(u.hook), 300), ctx, `Lo que la lección quiere que me lleve:\n${(u.keyIdeas || []).map((k) => '- ' + plain(k)).join('\n')}`, `Mi duda: ${q}`, PROMPT_TAIL].filter(Boolean).join('\n\n');
+    }
+    const st = problemState(u);
+    const finished = st.at >= u.steps.length || st.all;
+    const steps = u.steps.map((x, k) => {
+      const n = (st.notes[x.id] || '').trim();
+      return `${k + 1}. ${x.title}${n ? `\n   Lo que apunté: ${clip(n, 260)}` : ''}`;
+    }).join('\n');
+    const where = finished ? 'Ya he terminado el problema.' : `Voy por el paso ${st.at + 1}: «${u.steps[st.at].title}».`;
+    return [
+      `${PROMPT_HEAD} Estoy con un problema de diseño: «${u.title}» (${u.original}).`,
+      `El encargo:\n${clip(plain(u.story), 500)}`,
+      `Los pasos de la solución (y lo que apunté yo en cada uno):\n${steps}`,
+      where,
+      `El plano final, en resumen:\n${u.final.summary.map((x) => '- ' + plain(x)).join('\n')}`,
+      `Mi duda: ${q}`,
+      PROMPT_TAIL,
+    ].join('\n\n');
+  }
   function ask(u) {
     const q = (document.getElementById('ask-in')?.value || '').trim();
     if (!q) { toast('Escribe tu duda primero'); return; }
-    let ctx;
-    if (u.kind === 'lesson') ctx = u.sections.map((s) => s.heading).join(' · ');
-    else {
-      const st = problemState(u);
-      const current = u.steps[Math.min(st.at, u.steps.length - 1)];
-      ctx = `Encargo: ${plain(u.story)}\nPaso en el que estoy: ${current.title}. ${plain(current.think)}`;
-    }
-    const prompt = `Estoy aprendiendo system design desde lo básico con una app (en español, con los términos técnicos en inglés). Unidad: «${u.title}».\n\n${ctx.slice(0, 1200)}\n\nMi duda: ${q}\n\nExplícamelo claro, con un ejemplo o una analogía, en menos de 250 palabras.`;
-    openClaude(prompt, 'Abriendo Claude… (la pregunta también está copiada)');
+    openClaude(clip(unitPrompt(u, q), 4200), 'Abriendo Claude… (la pregunta también está copiada)');
+  }
+  function askStep(u, id) {
+    const s = u.steps.find((x) => x.id === id);
+    if (!s) return;
+    const q = (S.ui.askStep?.[id] || '').trim();
+    openClaude(clip(stepPrompt(u, s, q), 4200), 'Abriendo Claude con este paso… (también está copiado)');
   }
 
   // ---------- notifications ----------
@@ -1504,6 +1640,9 @@
       case 'finish': if (u && markDone(u)) render(); break;
       case 'rev-size': setReviewSize(Number(t.dataset.n)); break;
       case 'ask': if (u) ask(u); break;
+      case 'ask-step': if (u) askStep(u, t.dataset.step); break;
+      case 'plan-tab': if (u) { S.ui.tabs[t.dataset.key] = Number(t.dataset.k); render(); } break;
+      case 'plan-predict': if (u) { S.ui.pAns[`${t.dataset.key}:${t.dataset.i}`] = Number(t.dataset.k); render(); } break;
       case 'interview': if (u) openClaude(interviewPrompt(u, t.dataset.lang), t.dataset.lang === 'en' ? 'Opening Claude… (the prompt is also copied)' : 'Abriendo Claude como entrevistador… (también está copiado)'); break;
       case 'tts-play': if (u) ttsPlay(u); break;
       case 'tts-pause': ttsPause(); break;
@@ -1544,6 +1683,7 @@
     const t = ev.target;
     if (t.dataset?.note && S.view.name === 'unit') saveNote(S.view.id, t.dataset.note, t.value.slice(0, 4000));
     if (t.id === 'ask-in') S.ui.ask = t.value;
+    if (t.dataset?.askStep) S.ui.askStep[t.dataset.askStep] = t.value;
     if (t.id === 'restore-in') S.settings.restoreText = t.value;
     if (t.id === 'rev-ans' && S.rev) S.rev.typed = t.value;
     if (t.id === 'search-in') { S.search.q = t.value; renderSearchResults(); }

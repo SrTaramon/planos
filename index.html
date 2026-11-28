@@ -663,6 +663,43 @@ mark { background: color-mix(in srgb, var(--amber) 28%, transparent); color: inh
   .scene-svg { max-width: 600px; }
 }
 
+/* Problems: the animated plan inside each step, with a tab per case */
+.splan { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step .splan .plan-stage { margin-left: -68px; margin-right: -20px; }
+.pl-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-tabs button { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px 5px 5px; font: 600 .86rem/1.2 var(--f-body); color: var(--muted); cursor: pointer; }
+.pl-tabs .d { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 .7rem/1 var(--f-mono); background: var(--surface-2); border: 1px solid var(--line); }
+.pl-tabs button[aria-selected="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.pl-tabs button[aria-selected="true"] .d { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.pl-one { color: var(--blue); }
+.splan figcaption { font-size: .96rem; }
+.pl-next .btn svg { width: 15px; height: 15px; }
+.plan-stage .scene-svg { max-height: 58vh; }
+.alts { display: flex; flex-direction: column; gap: 6px; }
+.alts > .mono-label { color: var(--pencil); }
+.wn { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.wn > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; cursor: pointer; font-weight: 600; line-height: 1.35; }
+.wn > summary::-webkit-details-marker { display: none; }
+.wn > summary svg { width: 15px; height: 15px; flex: none; color: var(--muted); transform: rotate(90deg); transition: transform .15s ease; }
+.wn[open] > summary svg { transform: rotate(-90deg); }
+.wn[open] { border-color: var(--pencil-soft); background: var(--surface-2); }
+.wn > .prose { padding: 0 12px 12px; font-size: .95rem; }
+.ask-step { border: 1px dashed var(--blue-line); border-radius: 12px; }
+.ask-step > summary { list-style: none; display: flex; align-items: center; gap: 9px; padding: 10px 13px; cursor: pointer; font-weight: 600; color: var(--blue); }
+.ask-step > summary::-webkit-details-marker { display: none; }
+.ask-step > summary > span { flex: 1; }
+.ask-step > summary svg { width: 17px; height: 17px; flex: none; }
+.ask-step > summary svg:last-child { width: 15px; height: 15px; transform: rotate(90deg); transition: transform .15s ease; }
+.ask-step[open] > summary svg:last-child { transform: rotate(-90deg); }
+.ask-step-in { padding: 0 13px 13px; display: flex; flex-direction: column; gap: 10px; }
+.ask-step-in .muted { font-size: .88rem; }
+.ask-step textarea { width: 100%; min-height: 70px; resize: vertical; font: 400 .95rem/1.5 var(--f-body); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ask-step textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.final-sum { margin-top: 12px; }
+@media (min-width: 640px) {
+  .step .splan .plan-stage { margin-left: 0; margin-right: 0; }
+}
+
 /* Predict before seeing, and mini plans inside questions */
 .sc-predict { display: flex; flex-direction: column; gap: 8px; border: 1.5px solid var(--blue-line); background: var(--surface-2); border-radius: 12px; padding: 12px; }
 .sc-predict .mono-label { color: var(--blue); }

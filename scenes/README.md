@@ -21,10 +21,46 @@ no enseña las secciones de teoría (`sections`) ni «Lo que te llevas». Cada p
 - `more` (≤ 1.800, opcional): «Saber más», plegado. Lo técnico que no cabe en el cuerpo: tablas, código,
   cifras de detalle, ejemplos extra, «dónde se usa».
 - **No se pierde nada**: todo lo que contaban las `sections` de la lección (ideas, ejemplos, tablas, código,
-  callouts) está en algún `body`, `callout` o `more`. Si hace falta, añade un paso (10 como mucho).
+  callouts) está en algún `body`, `callout` o `more`. Si hace falta, añade un paso (12 como mucho en una lección-escena).
 - El último paso (`recap`) se titula «Lo que te llevas» y su cuerpo son las `keyIdeas` de la lección.
 - Sin `goals` (ya no se enseñan). `changes`, como mucho 3 y cortos.
 - La referencia es `scenes/L11.json`.
+
+## Problemas: el plano va dentro de cada paso
+
+Desde noviembre de 2026 un problema no lleva una escena aparte al final: cada paso de `data/units/Pxx.json`
+lleva su plano animado, que aparece al pulsar «Ver cómo se hace», encima de la explicación. Así se ve la
+solución de ese paso, no un repaso al final. La referencia es `data/units/P04.json`.
+
+```jsonc
+{
+  "id": "s7", "title": "…", "think": "…", "hints": ["…"], "body": "…",
+  "plans": [                          // 1-4 pestañas sobre el mismo encuadre: lo normal y sus casos
+    {
+      "label": "Cae Redis",            // ≤ 24: el nombre de la pestaña
+      "caption": "Markdown (≤ 420)",   // lo que pasa en esta pestaña; el body cuenta lo general
+      "nodes": [ … ], "links": [ … ], "flows": [ … ],   // como un paso de escena
+      "panel": { … }, "legend": { "event": "aviso de versión" },   // opcionales
+      "predict": { "q", "options", "answer", "explain" }  // sobre la pestaña SIGUIENTE; nunca en la última
+    }
+  ],
+  "more": "Opcional: «Saber más», plegado (≤ 1.800)",
+  "alternatives": [                   // 1-4: «¿Y por qué no…?», plegadas
+    { "name": "guardar el catálogo solo en Redis", "why": "60-600: por qué no, con un ejemplo y números" }
+  ]
+}
+```
+
+- Un paso con `plans` no lleva `diagram` (contaría lo mismo dos veces). Los pasos sin nada que dibujar (los
+  requisitos, a veces la API) no llevan plano.
+- **Una alternativa que se puede ver, mejor como pestaña** (con `mark: "bad"` en lo que se rompe: «La
+  selección en el servidor» en P04); en `alternatives` van las que se explican con palabras. `name` es lo que
+  sigue a «¿Y por qué no…», sin signos de pregunta, y `why` dice por qué no **con un ejemplo concreto**, y
+  si la opción es viable en otro caso, cuándo.
+- `final.plans`: el plano completo, animado, junto al resumen (`final.summary`).
+- Mismas reglas de dibujo que una escena: cada pieza en el mismo sitio en todas las pestañas de un paso.
+- Las preguntas de predecir y las alternativas entran en el repaso.
+- Comprobar: `node tools/validate.cjs data/units/P04.json` y `node tools/check-scenes.mjs data/units/P04.json --shots <carpeta>`.
 
 ## Cómo se cuenta
 
