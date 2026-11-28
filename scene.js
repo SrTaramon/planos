@@ -388,10 +388,10 @@
       if (!quiet && f.pop) this.burst(q, 'good');
     }
     burst(q, tone) {
+      // La animación (CSS transform: scale) taparía el translate del propio grupo: va en uno de dentro.
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.setAttribute('class', `burst ${tone}`);
       g.setAttribute('transform', `translate(${fx(q.x)} ${fx(q.y)})`);
-      g.innerHTML = tone === 'bad' ? '<circle r="9"/><path d="M-4 -4 4 4 M4 -4 -4 4"/>' : '<circle r="8"/>';
+      g.innerHTML = `<g class="burst ${tone}">${tone === 'bad' ? '<circle r="9"/><path d="M-4 -4 4 4 M4 -4 -4 4"/>' : '<circle r="8"/>'}</g>`;
       this.fxLayer.appendChild(g);
       setTimeout(() => g.remove(), 700);
     }

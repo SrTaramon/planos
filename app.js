@@ -1311,7 +1311,7 @@
         predict = `<div class="sc-predict"><span class="mono-label">¿Qué crees que pasará?</span><p class="q">${inline(q.q)}</p>${opts}` +
           (answered ? `<div class="explain prose">${chosen === q.answer ? '<p><strong>Eso es.</strong></p>' : '<p><strong>No exactamente.</strong> Míralo en la pestaña siguiente.</p>'}${md(q.explain)}</div>` : '') + '</div>';
       }
-      next = `<div class="row-actions pl-next"><button class="btn alt small" data-act="plan-tab" data-key="${esc(key)}" data-k="${k + 1}">${q && answered ? 'Verlo' : 'Siguiente caso'}: ${esc(plans[k + 1].label)}${ICON.chev}</button></div>`;
+      next = `<div class="row-actions pl-next"><button class="btn alt small" data-act="plan-tab" data-key="${esc(key)}" data-k="${k + 1}"><span>${q && answered ? 'Verlo' : 'Siguiente caso'}: ${esc(plans[k + 1].label)}</span>${ICON.chev}</button></div>`;
     }
     return `<figure class="splan" id="plan-${esc(key)}">${tabs}` +
       `<div class="sc-stage plan-stage" data-plan="${esc(key)}" data-k="${k}">${PlanosScene.svg(sc, k, { still: reducedMotion(), label: p.label })}</div>` +
