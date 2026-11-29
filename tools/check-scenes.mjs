@@ -43,18 +43,18 @@ function groupsOf(f) {
   const id = basename(f, '.json');
   if (!data.kind) return [{ name: id, scene: data }];
   const out = (data.checks || []).filter((c) => c.scene).map((c, k) => ({ name: `checks-${id}-${k + 1}`, scene: { steps: [c.scene] } }));
-  for (const s of data.steps || []) if (s.plans?.length) out.push({ name: `${id}-${s.id}`, scene: { steps: s.plans } });
-  if (data.final?.plans?.length) out.push({ name: `${id}-final`, scene: { steps: data.final.plans } });
+  for (const s of data.steps || []) if (s.plans?.length) out.push({ name: `${id}-${s.id}`, scene: { steps: s.plans }, cls: 'plan-stage' });
+  if (data.final?.plans?.length) out.push({ name: `${id}-final`, scene: { steps: data.final.plans }, cls: 'plan-stage' });
   return out;
 }
-for (const f of files) for (const { name, scene } of groupsOf(f)) {
+for (const f of files) for (const { name, scene, cls = '' } of groupsOf(f)) {
   if (!scene.steps.length) { console.log(`· ${name}: nada que dibujar`); continue; }
-  const report = await page.evaluate(async (scene) => {
+  const report = await page.evaluate(async ({ scene, cls }) => {
     const app = document.getElementById('app');
     const out = [];
     let minFont = Infinity;
     for (let i = 0; i < scene.steps.length; i++) {
-      app.innerHTML = `<section class="card scene-card" style="margin:0"><div class="sc-stage" id="sc-stage">${PlanosScene.svg(scene, i, { still: true })}</div></section>`;
+      app.innerHTML = `<section class="card scene-card" style="margin:0"><div class="sc-stage ${cls}" id="sc-stage">${PlanosScene.svg(scene, i, { still: true })}</div></section>`;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const svg = app.querySelector('svg');
       const box = svg.getBoundingClientRect();
@@ -100,13 +100,13 @@ for (const f of files) for (const { name, scene } of groupsOf(f)) {
       for (const B of boxes) if (B.r.x0 < st.left - 2 || B.r.x1 > st.right + 2) out.push(`paso ${i + 1}: ${B.kind} de «${B.owner}» se sale del plano`);
     }
     return { out, minFont: Math.round(minFont * 10) / 10 };
-  }, scene);
+  }, { scene, cls });
   const warnFont = report.minFont < 9 ? [`las etiquetas se leen a ${report.minFont}px en un iPhone: demasiado pequeñas (usa menos columnas)`] : [];
   const all = [...new Set(report.out), ...warnFont];
   if (all.length) { problems++; console.log(`✗ ${name} (etiquetas a ${report.minFont}px)\n  - ${all.join('\n  - ')}`); } else console.log(`✓ ${name} (etiquetas a ${report.minFont}px en un iPhone)`);
   if (shots) {
     for (let i = 0; i < scene.steps.length; i++) {
-      await page.evaluate(({ scene, i }) => { document.getElementById('app').innerHTML = `<section class="card scene-card"><div class="sc-stage" id="sc-stage">${PlanosScene.svg(scene, i, { still: true })}</div></section>`; }, { scene, i });
+      await page.evaluate(({ scene, i, cls }) => { document.getElementById('app').innerHTML = `<section class="card scene-card"><div class="sc-stage ${cls}" id="sc-stage">${PlanosScene.svg(scene, i, { still: true })}</div></section>`; }, { scene, i, cls });
       await page.locator('.sc-stage').screenshot({ path: join(shots, `${name}-${i + 1}.png`) });
     }
   }
