@@ -61,10 +61,33 @@
     const ra = radius(a);
     const rb = radius(b);
     const toward = (P, Q, r) => { const l = Math.hypot(Q.x - P.x, Q.y - P.y) || 1; return { x: P.x + ((Q.x - P.x) / l) * r, y: P.y + ((Q.y - P.y) / l) * r }; };
-    const P0 = toward(A, bend ? C : B, ra);
-    const P2 = toward(B, bend ? C : A, rb);
+    let P0 = toward(A, bend ? C : B, ra);
+    let P2 = toward(B, bend ? C : A, rb);
+    // Una línea casi vertical no cruza los textos de sus piezas: empieza debajo del nombre, la nota y
+    // los items de la de arriba, y acaba encima del badge de la de abajo.
+    if (!bend && Math.abs(dx) < Math.abs(dy) * 0.6) {
+      const [top, bottom] = dy > 0 ? [a, b] : [b, a];
+      const T = anchor(top);
+      const Bt = anchor(bottom);
+      const y0 = Math.max(T.y + radius(top), textBottom(top));
+      const y1 = Math.min(Bt.y - radius(bottom), badgeTop(bottom));
+      if (y1 - y0 > 14) {
+        const at = (y) => ({ x: T.x + ((Bt.x - T.x) * (y - T.y)) / (Bt.y - T.y || 1), y });
+        const S = at(y0);
+        const E = at(y1);
+        if (dy > 0) { P0 = S; P2 = E; } else { P0 = E; P2 = S; }
+      }
+    }
     return { P0, P2, C: bend ? C : null };
   }
+  // Dónde acaba lo que se escribe debajo de una pieza (nombre, nota, items) y dónde empieza su badge.
+  function labelY(n) { const f = (KIND[n.kind] || KIND.service)[0]; return pos(n).y + (f === 'crowd' ? 40 : f === 'slab' ? 36 : 33); }
+  function textBottom(n) {
+    const ly = labelY(n);
+    const hasItems = Array.isArray(n.items) && n.items.length;
+    return ly + (hasItems ? (n.note ? 39 : 25) : n.note ? 21 : n.label ? 11 : -20) + 3;
+  }
+  function badgeTop(n) { return n.badge || n.load != null ? pos(n).y - 52 - 9 - 3 : Infinity; }
   function pointAt(g, t) {
     if (!g.C) return { x: g.P0.x + (g.P2.x - g.P0.x) * t, y: g.P0.y + (g.P2.y - g.P0.y) * t };
     const u = 1 - t;
