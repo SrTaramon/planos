@@ -78,6 +78,23 @@ for (const f of files) for (const { name, scene } of groupsOf(f)) {
         if (A.kind === 'pieza' && B.kind === 'pieza') { if (hit(A.r, B.r)) out.push(`paso ${i + 1}: las piezas «${A.owner}» y «${B.owner}» se tocan`); continue; }
         if (hit(A.r, B.r)) out.push(`paso ${i + 1}: ${A.kind} de «${A.owner}» pisa ${B.kind} de «${B.owner}»`);
       }
+      // Una línea que cruza el texto de una pieza que no es de sus extremos (nombre, nota, items, badge).
+      for (const path of svg.querySelectorAll('.links .sc-link')) {
+        const ends = [path.dataset.a, path.dataset.b];
+        const m = path.getScreenCTM();
+        const len = path.getTotalLength();
+        const crossed = new Set();
+        for (let t = 0; t <= len; t += 2) {
+          const q = path.getPointAtLength(t);
+          const x = m.a * q.x + m.c * q.y + m.e;
+          const y = m.b * q.x + m.d * q.y + m.f;
+          for (const B of boxes) {
+            if (B.kind === 'pieza' || B.kind.startsWith('etiqueta') || B.kind === 'zona' || ends.includes(B.owner)) continue;
+            if (x > B.r.x0 + 2 && x < B.r.x1 - 2 && y > B.r.y0 + 2 && y < B.r.y1 - 2) crossed.add(`${B.kind} de «${B.owner}»`);
+          }
+        }
+        for (const c of crossed) out.push(`paso ${i + 1}: la línea ${ends.join('→')} cruza ${c}`);
+      }
       // Texts must stay inside the stage.
       const st = app.querySelector('.sc-stage').getBoundingClientRect();
       for (const B of boxes) if (B.r.x0 < st.left - 2 || B.r.x1 > st.right + 2) out.push(`paso ${i + 1}: ${B.kind} de «${B.owner}» se sale del plano`);

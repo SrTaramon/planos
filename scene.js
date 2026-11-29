@@ -202,7 +202,7 @@
   function linkSvg(l, g) {
     const st = ['ok', 'hot', 'down', 'dim'].includes(l.state) ? l.state : 'ok';
     const d = g.C ? `M${fx(g.P0.x)},${fx(g.P0.y)} Q${fx(g.C.x)},${fx(g.C.y)} ${fx(g.P2.x)},${fx(g.P2.y)}` : `M${fx(g.P0.x)},${fx(g.P0.y)} L${fx(g.P2.x)},${fx(g.P2.y)}`;
-    return `<path class="sc-link s-${st}${l.dashed ? ' dashed' : ''}" d="${d}"${l.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
+    return `<path class="sc-link s-${st}${l.dashed ? ' dashed' : ''}" d="${d}" data-a="${esc(l.from)}" data-b="${esc(l.to)}"${l.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
   }
   // La etiqueta va aparte, por encima de los paquetes, para que no la tapen al pasar.
   function linkLabelSvg(l, g) {
