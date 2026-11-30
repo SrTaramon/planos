@@ -536,11 +536,11 @@
         "q": "El móvil manda `POST /payments` y el servidor cobra, pero la respuesta se pierde por el camino. El móvil reintenta. ¿Qué pasa?",
         "options": [
           "Nada: el servidor sabe que es el mismo pago",
-          "Se cobra dos veces: para el servidor es un pago nuevo",
           "El servidor responde 404 al segundo intento",
-          "El reintento falla con un 503 y no se cobra"
+          "El reintento falla con un 503 y no se cobra",
+          "Se cobra dos veces: para el servidor es un pago nuevo"
         ],
-        "answer": 1,
+        "answer": 3,
         "explain": "Sin nada que los distinga, los dos `POST` son dos pagos: el servidor no tiene forma de saber que el segundo es un reintento. No es un error del cliente (4xx) ni una sobrecarga (503): es que `POST` no es idempotente."
       },
       "nodes": [

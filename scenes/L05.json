@@ -651,10 +651,10 @@
         "options": [
           "Redis se satura: la portada es una hot key",
           "Nada grave: la primera petición la guarda y las demás hacen hit",
-          "Miles de peticiones hacen miss a la vez y van todas a la BD",
-          "Se sirve la portada vieja hasta que alguien la borre"
+          "Se sirve la portada vieja hasta que alguien la borre",
+          "Miles de peticiones hacen miss a la vez y van todas a la BD"
         ],
-        "answer": 2,
+        "answer": 3,
         "explain": "Mientras nadie la vuelve a guardar, cada petición de la portada hace miss, y llegan miles a la vez: todas van a la BD a calcular lo mismo. Es un cache stampede. La tentadora, «la primera la guarda», olvida que recalcular tarda: en ese rato llegan todas las demás. Una hot key satura Redis mientras la clave está; aquí el problema es que no está."
       },
       "nodes": [

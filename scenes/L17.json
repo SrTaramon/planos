@@ -237,11 +237,11 @@
         "q": "Ya están los 250 trozos. Procesar el vídeo tarda varios minutos. ¿Qué hace la API cuando la app avisa con `POST /uploads/981/complete`?",
         "options": [
           "Procesa el vídeo y responde cuando las versiones están listas",
-          "Deja el trabajo en una cola y responde enseguida",
           "Responde un error hasta que el vídeo esté procesado",
+          "Deja el trabajo en una cola y responde enseguida",
           "Le pide a la app que lo convierta antes de subirlo"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Procesar dentro de la petición la tendría abierta minutos: se cortaría por timeout y la API no podría con varias a la vez. La API apunta el trabajo en una cola y responde; unos workers lo hacen cuando pueden y, si uno muere, el trabajo vuelve a la cola."
       },
       "nodes": [

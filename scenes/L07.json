@@ -315,12 +315,12 @@
       "predict": {
         "q": "Ahora abre la app alguien en Sídney, y el bucket está en Frankfurt, a 16.500 km. Pones un servidor el doble de rápido. ¿Cuánto antes ve la primera foto?",
         "options": [
-          "Casi nada: el tiempo se va en el viaje, no en el servidor",
           "La mitad: de unos 500 ms a unos 250",
+          "Casi nada: el tiempo se va en el viaje, no en el servidor",
           "Un 10 %: lo que tarda el bucket en leer la foto",
           "Bastante: con menos espera en el servidor, la red va más rápida"
         ],
-        "answer": 0,
+        "answer": 1,
         "explain": "La luz en la fibra va a unos 200.000 km/s: cada ida y vuelta a Frankfurt tarda como mínimo ~165 ms, y una conexión nueva necesita varias (abrirla, cifrarla y pedir). Casi medio segundo que ningún servidor más rápido arregla: es física. La tentadora, «la mitad», supone que el tiempo se va en el servidor."
       },
       "more": "**También para descargar.** Un fichero privado se entrega igual: una URL `GET` firmada que caduca en unos minutos.\n\n**Ficheros enormes.** Se suben por trozos; lo verás en la lección de media."
@@ -571,11 +571,11 @@
         "q": "Subes un `logo.png` nuevo con el mismo nombre. El edge de Sídney guarda las copias con un TTL de un día. ¿Qué ven ese día los usuarios de Sídney?",
         "options": [
           "El nuevo, en cuanto termina la subida",
-          "El viejo, hasta que caduque su copia o la invalides",
           "Un error, hasta que el edge descargue el nuevo",
+          "El viejo, hasta que caduque su copia o la invalides",
           "Unos el nuevo y otros el viejo, al azar"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "El edge no sabe que cambiaste el fichero: sigue sirviendo su copia hasta que vence el TTL o le pides que la tire. La tentadora, «el nuevo en cuanto sube», es lo que pasa en el bucket, no en la copia del edge. Por eso se cambia el nombre: un fichero nuevo, una URL nueva."
       },
       "more": "**Pull o push.** Hay dos formas de llenar la CDN: **pull** (el edge va a buscar cada fichero, como aquí) y **push** (tú se lo llevas).\n\n| | Pull | Push |\n|---|---|---|\n| Cómo llega el fichero al edge | El edge lo pide al origen en el primer miss | Tú lo subes a la CDN por adelantado |\n| Trabajo para ti | Casi ninguno: apuntas la CDN al bucket | Decides qué se sube, cuándo y cuándo se borra |\n| Primer usuario de cada zona | Paga el miss | Ya tiene hit |\n| Encaja con | Casi todo: fotos, avatares, ficheros de la web | Contenido grande y previsible, como el estreno de un episodio |\n\nLo habitual es empezar con pull."

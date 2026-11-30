@@ -115,11 +115,11 @@
         "q": "Ahora cambias una sola diapositiva y vuelves a guardar. Con los bloques ya en el servidor, ¿cuánto tiene que subir el portátil?",
         "options": [
           "Los 100 MB: es un fichero nuevo",
-          "4 MB: solo el bloque que cambió",
           "Nada: el servidor ya tiene el fichero",
+          "4 MB: solo el bloque que cambió",
           "50 MB: los bloques desde la diapositiva hasta el final"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Los otros 24 bloques tienen el mismo hash, así que el servidor ya los tiene: solo falta el de la diapositiva. Que cambien todos los de detrás pasa si los cortes son de tamaño fijo y se desplazan; cortando según el contenido, no."
       },
       "nodes": [
@@ -455,12 +455,12 @@
       "predict": {
         "q": "Ahora es un editor como Google Docs. Luis tiene `El gato` y le llega la operación de Ana: «inserta \"s\" en la posición 4». Si la aplica tal cual, ¿qué ve?",
         "options": [
+          "`El gsato`",
           "`El gatos`",
           "`gatos`",
-          "`El gsato`",
           "`El gato`, sin cambios"
         ],
-        "answer": 2,
+        "answer": 0,
         "explain": "En el texto de Luis, «El » ocupa las posiciones 0 a 2, así que la 4 cae entre la «g» y la «a». La posición se calculó sobre `gato`, no sobre su texto. Para llegar a `El gatos` hay que transformar la operación."
       },
       "nodes": [

@@ -427,12 +427,12 @@
       "predict": {
         "q": "Ahora publica una cuenta con 50 millones de seguidores. Los workers hacen 100.000 inserciones por segundo entre todos. ¿Cuánto tarda su post en estar en todos los timelines?",
         "options": [
-          "Lo mismo que otro post: los workers van en paralelo",
           "Unos 8 minutos",
+          "Lo mismo que otro post: los workers van en paralelo",
           "Unos 50 segundos",
           "Unas 14 horas"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "50.000.000 / 100.000 = 500 s, más de 8 minutos, y con todos los workers ocupados en él. El paralelismo ya está en esos 100.000 por segundo: más workers lo acortan, pero cada post de un famoso seguiría costando 50 millones de inserciones."
       },
       "nodes": [

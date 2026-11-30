@@ -616,11 +616,11 @@
         "q": "Un chat se hace viral y se lleva el 30 % de las 16.000 consultas por segundo. Cada shard aguanta 5.000. ¿Cómo queda el shard de ese chat?",
         "options": [
           "Al 80 %, como los demás: el hash reparte bien",
-          "Al 96 %: le llegan 4.800 de 5.000",
           "Al 152 %: 4.800 del chat + 2.800 del resto",
+          "Al 96 %: le llegan 4.800 de 5.000",
           "Al 120 %: le toca el doble que a los demás"
         ],
-        "answer": 2,
+        "answer": 1,
         "explain": "El hash reparte claves, no tráfico: las 4.800 consultas del chat viral van todas a su shard. Y además le toca su parte del resto: 11.200 / 4 = 2.800. Total, 7.600 de 5.000. El 96 % olvida esa segunda parte."
       },
       "more": "**Las otras candidatas** (la pizarra):\n\n- Por `message_id`: reparto perfecto, pero leer un chat obliga a preguntar a todos los shards.\n- Por `created_at`: todo lo de hoy cae en el mismo shard, que se come todas las escrituras.\n- Por país: pocos valores y muy desiguales; el shard del país más grande revienta."
@@ -957,12 +957,12 @@
       "predict": {
         "q": "Llega más tráfico y pasas a 5 shards: la regla pasa a `hash(chat_id) % 5`. De los 30 TB, ¿cuántos cambian de shard?",
         "options": [
+          "24 TB: el 80 %",
           "6 TB: lo que le toca al shard nuevo",
           "7,5 TB: lo que tenía un shard",
-          "Nada: solo los mensajes nuevos van al quinto",
-          "24 TB: el 80 %"
+          "Nada: solo los mensajes nuevos van al quinto"
         ],
-        "answer": 3,
+        "answer": 0,
         "explain": "Una clave solo se queda si su hash da el mismo resto entre 4 y entre 5: una de cada cinco. Se mueve el 80 %, 24 de los 30 TB, también entre los shards viejos. Los 6 TB serían lo justo, pero `% N` no lo consigue."
       },
       "more": "**Otro ejemplo de partir la clave:** el contador de likes de un post viral se guarda en diez subclaves (`post:123#0` … `post:123#9`) que caen en shards distintos. Cada like suma en una al azar; para leer el total, se suman las diez."

@@ -147,12 +147,12 @@
       "predict": {
         "q": "Para sumar, todas las apariciones de «el» tienen que acabar en el mismo reducer, salgan del mapper que salgan. ¿Cómo decide cada mapper adónde manda cada par?",
         "options": [
-          "Por turnos: un par a cada reducer, para repartir la carga",
           "Con hash(palabra) mod 2: la misma palabra da siempre el mismo reducer",
+          "Por turnos: un par a cada reducer, para repartir la carga",
           "Cada mapper lo manda todo a uno: el mapper 1 al A y el 2 al B",
           "Al reducer que esté menos cargado en ese momento"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "El reducer sale de la clave: «el» da el mismo hash en los dos mappers, así que sus tres apariciones se juntan. Por turnos o por carga, las «el» se repartirían entre los dos reducers y cada uno sumaría solo una parte."
       },
       "nodes": [
@@ -758,11 +758,11 @@
         "q": "Ahora el job muere cuando el reducer A ya ha escrito su parte, y lo relanzas entero. El job añade filas al resultado. ¿Cuánto saldrá «el» al sumar el resultado?",
         "options": [
           "3, porque el job y la entrada son los mismos",
-          "6: la parte de A queda escrita dos veces",
           "0: al morir el job se borra lo que había escrito",
-          "Depende de qué mapper termine antes"
+          "Depende de qué mapper termine antes",
+          "6: la parte de A queda escrita dos veces"
         ],
-        "answer": 1,
+        "answer": 3,
         "explain": "Relanzar repite todo, también lo que A ya había escrito, y añadir no borra lo anterior: «el:3» queda dos veces. El job es determinista, pero eso solo asegura que cada ejecución escriba lo mismo, no que no se sume a la de antes."
       },
       "nodes": [

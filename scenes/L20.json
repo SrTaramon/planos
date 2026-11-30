@@ -685,12 +685,12 @@
       "predict": {
         "q": "Para ir más rápido bajas a W = 1 y R = 1: escribes en una copia y lees de una. ¿Qué arriesgas?",
         "options": [
+          "Que la lectura pregunte a una copia que aún no tiene lo último",
           "Nada: con 3 copias siempre hay una al día",
           "No poder escribir si se cae una copia",
-          "Que la lectura pregunte a una copia que aún no tiene lo último",
           "Que se pierda la escritura al llegar a una sola copia"
         ],
-        "answer": 2,
+        "answer": 0,
         "explain": "1 + 1 = 2 no supera N = 3: la copia que lees puede no ser la que escribiste, y devuelve un dato viejo. No poder escribir con una copia caída es el riesgo contrario, el de W = 3."
       },
       "changes": [

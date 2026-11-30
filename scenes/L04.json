@@ -92,12 +92,12 @@
       "predict": {
         "q": "Creas un índice B-tree sobre `user_id`, con 200 claves por nodo. ¿Cuántos saltos hacen falta para llegar al 42 entre 8 millones de valores?",
         "options": [
-          "Unos 3",
           "Unos 200",
           "Unos 40.000",
+          "Unos 3",
           "Los 8 millones, pero más rápido"
         ],
-        "answer": 0,
+        "answer": 2,
         "explain": "Cada nivel multiplica por 200: 200 × 200 × 200 = 8.000.000, así que con 3 niveles llegas. 200 serían las claves de un solo nodo, no los saltos; y el índice no lee lo mismo más deprisa: lee mucho menos."
       },
       "nodes": [
@@ -260,12 +260,12 @@
       "predict": {
         "q": "La tienda también guarda la sesión de cada visitante, y siempre la lee por su id exacto, miles de veces por segundo. ¿Dónde encaja mejor?",
         "options": [
-          "En un key-value: una clave, un valor",
           "En Postgres, con un índice más",
           "En una base de datos de grafos",
-          "En la misma tabla que los pedidos"
+          "En la misma tabla que los pedidos",
+          "En un key-value: una clave, un valor"
         ],
-        "answer": 0,
+        "answer": 3,
         "explain": "Leer por clave exacta es justo lo que un key-value hace sin esfuerzo. Postgres también podría, pero sería otro índice que pagar en cada escritura; y un grafo sirve para recorrer relaciones, no para buscar una clave."
       },
       "nodes": [

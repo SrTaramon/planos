@@ -47,11 +47,11 @@
         "q": "Nodo 1 deja de mandar heartbeats. Pasan 5 segundos de silencio. ¿Qué saben los demás?",
         "options": [
           "Que Nodo 1 se ha caído",
-          "Que se ha cortado la red entre ellos",
           "Solo que no saben nada de él: puede estar caído, lento o aislado",
+          "Que se ha cortado la red entre ellos",
           "Que Nodo 1 ha dejado de ser líder por su cuenta"
         ],
-        "answer": 2,
+        "answer": 1,
         "explain": "En una red, una máquina muerta, una congelada en una pausa larga y una a la que no llegan los paquetes se ven igual: silencio. El timeout solo dice que no hay noticias. Por eso hay que diseñar pensando que puede volver, y que puede volver creyéndose líder."
       },
       "nodes": [
@@ -477,12 +477,12 @@
       "predict": {
         "q": "Nodo 1 no estaba muerto: estaba congelado. Despierta creyéndose líder del term 7 y manda heartbeats. ¿Qué pasa?",
         "options": [
+          "Le responden con el term 8: ve que lo han sustituido y vuelve a follower",
           "Hay dos líderes y los datos divergen",
           "Nodo 4 le devuelve el puesto, porque Nodo 1 era líder antes",
-          "Le responden con el term 8: ve que lo han sustituido y vuelve a follower",
           "Se convoca otra elección entre Nodo 1 y Nodo 4"
         ],
-        "answer": 2,
+        "answer": 0,
         "explain": "El term más alto manda. Los demás ya están en el 8 y rechazan los mensajes del 7; al ver un term mayor, Nodo 1 sabe que lo han sustituido y vuelve a follower. No hay divergencia: lo confirmado necesita la mayoría, y Nodo 1 no la tiene. Llegar antes no da ningún derecho."
       },
       "nodes": [

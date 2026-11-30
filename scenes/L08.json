@@ -193,12 +193,12 @@
       "predict": {
         "q": "Inicias sesión y tu sesión queda guardada en la RAM del servidor A. Con round robin entre A, B y C, ¿qué pasa en tu siguiente petición?",
         "options": [
-          "Va a A: el load balancer recuerda quién te atendió",
           "Va a B, que no te conoce y te pide iniciar sesión otra vez",
+          "Va a A: el load balancer recuerda quién te atendió",
           "Va a B, que copia tu sesión de A en ese momento",
           "Da igual a cuál vaya: la sesión viaja en la petición"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "Round robin no mira quién eres: la siguiente va a B, y B no tiene en su memoria la sesión que guardó A. Recordar a quién atendió es lo que hacen las sticky sessions, y no vienen por defecto. Nadie copia sesiones entre servidores, y que la sesión viaje en la petición (un token) es justo el arreglo, no lo que hay ahora."
       },
       "more": "**El recorrido de una petición:**\n\n- El usuario la envía a la dirección del load balancer.\n- El load balancer elige un servidor sano (round robin, por ejemplo).\n- El servidor la atiende y consulta la base de datos si hace falta.\n- La respuesta vuelve al usuario por el mismo camino."
@@ -614,12 +614,12 @@
       "predict": {
         "q": "En plena hora punta, con 35 servidores al 69 %, se caen 3 a la vez. ¿Qué pasa?",
         "options": [
-          "Los 32 que quedan suben al 75 % y siguen bajo su límite",
           "Los 32 que quedan se saturan y empiezan a caer en cadena",
           "Falla un 9 % de las peticiones hasta que vuelvan los 3",
-          "Nada: el autoscaling repone los 3 antes de que se note"
+          "Nada: el autoscaling repone los 3 antes de que se note",
+          "Los 32 que quedan suben al 75 % y siguen bajo su límite"
         ],
-        "answer": 0,
+        "answer": 3,
         "explain": "12.000 / 32 = 375 QPS por servidor: el 75 % de los 500 que aguantan. Para eso está el margen del 70 %. La tentadora, «falla un 9 %», olvida los health checks: el load balancer deja de mandarles tráfico, y solo se notan las peticiones que los pillaron al caer. El autoscaling ayuda, pero arrancar servidores lleva su rato."
       }
     },

@@ -706,10 +706,10 @@
         "options": [
           "Nada: el número de máquina ya hace único cada ID",
           "Que B y C generen el mismo ID",
-          "Que B repita IDs que ya dio en esos milisegundos",
-          "Que los IDs de B dejen de caber en 64 bits"
+          "Que los IDs de B dejen de caber en 64 bits",
+          "Que B repita IDs que ya dio en esos milisegundos"
         ],
-        "answer": 2,
+        "answer": 3,
         "explain": "Con el reloj atrás, B vuelve a pasar por milisegundos ya usados y su contador vuelve a empezar: misma hora, misma máquina, misma secuencia, mismo ID. La tentadora es «el número de máquina lo hace único»: eso evita choques entre máquinas, como B y C, pero no los de B consigo mismo."
       },
       "more": "El generador, en pocas líneas:\n\n```ts\nconst EPOCH = 1704067200000n; // 1 de enero de 2024, en ms\nlet last = -1n;\nlet seq = 0n;\n\nfunction nextId(machine: bigint): bigint {\n  let now = BigInt(Date.now());\n  if (now < last) throw new Error('El reloj ha ido hacia atrás');\n  if (now === last) {\n    seq = (seq + 1n) & 4095n;           // 12 bits: de 0 a 4095\n    if (seq === 0n) {                   // agotado este milisegundo:\n      while (now <= last) now = BigInt(Date.now()); // espera al siguiente\n    }\n  } else {\n    seq = 0n;\n  }\n  last = now;\n  return ((now - EPOCH) << 22n) | (machine << 12n) | seq;\n}\n```\n\n`<< 22n` pone la hora delante; `machine << 12n`, la máquina en medio; `seq`, el contador al final. Si se agotan los 4.096 IDs de un milisegundo, espera al siguiente."

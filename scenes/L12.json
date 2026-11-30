@@ -569,10 +569,10 @@
         "options": [
           "El job se pierde: nadie lo confirmó",
           "La cola lo da por hecho: el email ya salió",
-          "La cola lo vuelve a entregar y sale otro email",
-          "La API recibe un error y repite el registro"
+          "La API recibe un error y repite el registro",
+          "La cola lo vuelve a entregar y sale otro email"
         ],
-        "answer": 2,
+        "answer": 3,
         "explain": "La cola solo sabe del ack, no del email. Sin ack, pasado un tiempo vuelve a entregar el job y otro worker lo hace otra vez: dos emails. «Se pierde» sería at-most-once, que confirma antes de hacer el trabajo."
       },
       "nodes": [

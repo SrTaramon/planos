@@ -42,12 +42,12 @@
       "predict": {
         "q": "Pones un token bucket por cliente: 10 fichas que se rellenan a 1 por segundo. El script llevaba un rato parado y lanza 30 peticiones de golpe. ¿Cuántas pasan en ese momento?",
         "options": [
-          "1: el cubo deja pasar una por segundo",
           "10: las fichas del cubo lleno",
+          "1: el cubo deja pasar una por segundo",
           "30: el límite solo mira la media del minuto",
           "Ninguna: una ráfaga se rechaza entera"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "El cubo estaba lleno: cada petición gasta una ficha y las 10 primeras pasan de golpe; las otras 20 encuentran el cubo vacío y reciben un 429. «1 por segundo» es el ritmo de relleno, no el tope de una ráfaga: eso sería un leaky bucket."
       },
       "nodes": [

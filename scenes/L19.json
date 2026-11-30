@@ -762,11 +762,11 @@
         "q": "Con 1.000 nodos, en la ronda 3 lo saben 8. ¿Hacia qué ronda lo sabrá más o menos la mitad?",
         "options": [
           "Hacia la 60: hacen falta unas 125 rondas para todos",
-          "Hacia la 10: los que lo saben se doblan en cada ronda",
           "Hacia la 500: un nodo nuevo por ronda",
-          "Hacia la 4: con 16 ya es imparable"
+          "Hacia la 4: con 16 ya es imparable",
+          "Hacia la 10: los que lo saben se doblan en cada ronda"
         ],
-        "answer": 1,
+        "answer": 3,
         "explain": "Si se doblan, 2¹⁰ = 1.024: la mitad de 1.000 llega hacia la ronda 10 (log₂ 1.000 ≈ 10). Contar 8 nodos nuevos por ronda es pensar en una suma, no en un doble. Al final va más lento: muchos mensajes llegan a quien ya lo sabía."
       },
       "nodes": [

@@ -152,11 +152,11 @@
         "q": "Ya tienes las métricas. ¿Por cuál conviene que salte la alerta que despierta a la guardia de madrugada?",
         "options": [
           "La CPU de Stock por encima del 90 %",
-          "El porcentaje de peticiones con error o lentas, frente a un objetivo",
           "La memoria usada de cada servidor",
+          "El porcentaje de peticiones con error o lentas, frente a un objetivo",
           "El número de líneas de log por minuto"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Una alerta despierta a alguien, así que tiene que significar que los usuarios lo notan: errores y lentitud. Una CPU al 90 % puede ser un sistema trabajando a pleno rendimiento sin que nadie note nada; es una causa, y va a un dashboard para investigar."
       },
       "nodes": [
@@ -308,11 +308,11 @@
         "q": "Salta la alerta: 5 % de errores. ¿Qué miras ahora para saber qué servicio tiene la culpa?",
         "options": [
           "La latencia media en el dashboard",
-          "Todos los logs de todos los servicios, uno a uno",
           "Una traza de un pedido que falló, con el tiempo de cada servicio",
+          "Todos los logs de todos los servicios, uno a uno",
           "La CPU de cada máquina"
         ],
-        "answer": 2,
+        "answer": 1,
         "explain": "Una traza sigue una petición por todos los servicios y dice cuánto tardó cada tramo: señala al culpable. Los logs dicen por qué, pero sin saber dónde mirar son una montaña: primero la traza, luego los logs de ese servicio. La media y la CPU no dicen qué servicio falla."
       },
       "nodes": [

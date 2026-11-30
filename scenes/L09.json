@@ -463,11 +463,11 @@
         "q": "Publicas un comentario (va al primary, que lo confirma) y recargas al momento. Tu lectura va a R1, que va 300 ms por detrás. ¿Qué ves?",
         "options": [
           "Tu comentario: el primary ya lo había confirmado",
-          "La página sin tu comentario",
           "Un error: R1 rechaza leer hasta ponerse al día",
-          "Tu comentario dos veces"
+          "Tu comentario dos veces",
+          "La página sin tu comentario"
         ],
-        "answer": 1,
+        "answer": 3,
         "explain": "Confirmar solo significa que el primary lo guardó. R1 todavía no ha aplicado ese cambio, así que te devuelve la página de antes. El comentario no se ha perdido: llegará a R1 en unos 300 ms."
       },
       "more": "| | Síncrona | Asíncrona |\n|---|---|---|\n| El primary confirma | Cuando la réplica ya la tiene | Nada más guardarla él |\n| Latencia de escritura | Mayor | Menor |\n| Si el primary cae justo después | No se pierde nada | Se puede perder el último cambio |\n| Réplicas al día | Sí | Puede ir con retraso |"
@@ -971,12 +971,12 @@
       "predict": {
         "q": "Vas a promocionar R2 a primary. Iba 300 ms por detrás del viejo y entraban 100 escrituras por segundo. ¿Qué se pierde?",
         "options": [
+          "Unas 30 escrituras: las de los últimos 300 ms",
           "Nada: R2 es una copia completa",
           "Todo lo escrito desde que se creó R2",
-          "Unas 30 escrituras: las de los últimos 300 ms",
           "Las lecturas que estaban en curso"
         ],
-        "answer": 2,
+        "answer": 0,
         "explain": "Con replicación asíncrona, el viejo primary confirmó escrituras que aún no había enviado: las de los últimos 300 ms, 100 × 0,3 = 30. R2 tiene todo lo anterior. Es una copia completa, pero de hace 300 ms."
       },
       "more": "**Cuánto se gana.** Si cada máquina estuviera disponible el 99,9 % del tiempo y fallaran de forma independiente, la probabilidad de que fallen las dos a la vez es 0,001 × 0,001 = 0,000001: un 99,9999 % de disponibilidad. Es un supuesto simplificado: en la realidad los fallos no siempre son independientes (la misma red, el mismo centro de datos, el mismo fallo de software)."

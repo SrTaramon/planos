@@ -389,11 +389,11 @@
         "q": "Das de alta «Lámpara de pie». La app la guarda en Postgres y después la escribe en el índice. Esa segunda escritura falla y nadie la reintenta. ¿Qué pasa?",
         "options": [
           "Nada: el índice se rehace solo a partir de Postgres",
-          "El alta se deshace, porque las dos escrituras van juntas",
           "La lámpara existe, pero ninguna búsqueda la devolverá",
+          "El alta se deshace, porque las dos escrituras van juntas",
           "Sale en las búsquedas, pero sin orden de relevancia"
         ],
-        "answer": 2,
+        "answer": 1,
         "explain": "Son dos escrituras separadas, sin transacción común: Postgres guarda la lámpara y el índice no se entera. Nada lo repara solo; se queda mal hasta que reindexes todo. Es el fallo de la escritura doble."
       },
       "changes": [

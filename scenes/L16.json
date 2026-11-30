@@ -219,11 +219,11 @@
         "q": "El equipo de fraude también quiere ver todos los clics. Si su consumidor, fraude-1, entra en el grupo «dashboard», ¿qué recibe?",
         "options": [
           "Todos los clics, igual que dash-1 y dash-2",
-          "Solo una parte: el grupo se reparte las particiones y cada clic va a uno",
           "Nada hasta que dash-1 termine con los suyos",
+          "Solo una parte: el grupo se reparte las particiones y cada clic va a uno",
           "Todos, pero dash-1 y dash-2 dejan de recibirlos"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Dentro de un grupo, cada partición la lee un solo miembro: fraude-1 se quedaría con una partición (o con ninguna) y vería un tercio de los clics. Para verlos todos necesita su propio grupo, con sus propios offsets."
       },
       "nodes": [

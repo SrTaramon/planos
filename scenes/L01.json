@@ -140,11 +140,11 @@
         "q": "Supón 1 millón de enlaces nuevos al día y 100 millones de visitas. ¿Qué operación pesará más en el diseño?",
         "options": [
           "Crear enlaces: escribir es más caro que leer",
-          "Abrir enlaces: hay 100 visitas por cada enlace nuevo",
           "Las dos igual: cada enlace se crea y luego se abre",
+          "Abrir enlaces: hay 100 visitas por cada enlace nuevo",
           "Ninguna: con estos números una máquina aguanta todo"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Hay 100 lecturas por cada escritura: el diseño se centra en que abrir un enlace sea rápido. Que una escritura cueste más que una lectura no compensa una diferencia de 100 a 1."
       },
       "nodes": [
@@ -464,12 +464,12 @@
       "predict": {
         "q": "Ahora llegan 100 veces más visitas: 100.000 por segundo. ¿Dónde se rompe primero este diseño?",
         "options": [
-          "En el servidor y la base de datos: todas las visitas pasan por los dos",
           "En la API: hay que cambiar los endpoints",
           "En la creación de enlaces: es la operación más cara",
-          "En ningún sitio: el diseño no depende del tráfico"
+          "En ningún sitio: el diseño no depende del tráfico",
+          "En el servidor y la base de datos: todas las visitas pasan por los dos"
         ],
-        "answer": 0,
+        "answer": 3,
         "explain": "Cada visita atraviesa el único servidor y llega a la única base de datos: los dos se saturan. La API no cambia con el tráfico, y crear enlaces sigue siendo 100 veces menos frecuente que abrirlos."
       },
       "nodes": [

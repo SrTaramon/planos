@@ -310,12 +310,12 @@
       "predict": {
         "q": "Con 2 millones conectados no basta un servidor: hacen falta 40. Ana queda en el 3 y Bruno en el 17. ¿Cómo le llega a Bruno el mensaje de Ana?",
         "options": [
-          "El servidor 3 se lo manda a los 40, por si acaso",
           "Se publica en el canal de Bruno y solo el servidor suscrito, el 17, lo entrega",
+          "El servidor 3 se lo manda a los 40, por si acaso",
           "El load balancer ve el mensaje y lo reenvía al servidor de Bruno",
           "La app de Bruno pregunta al servidor 3 cada pocos segundos"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "Cada servidor de conexiones se suscribe al canal de los usuarios que tiene. Se publica en `user:bruno` y solo el 17 lo recibe. El load balancer solo reparte conexiones al abrirlas: no ve los mensajes que viajan después por el socket."
       },
       "nodes": [

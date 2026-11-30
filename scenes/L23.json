@@ -260,12 +260,12 @@
       "predict": {
         "q": "¿Cómo haces que la búsqueda encuentre el café de la Puerta de Alcalá sin perder otros?",
         "options": [
-          "Con más caracteres de precisión, para afinar",
           "Con tu celda y sus 8 vecinas, y filtrando por distancia",
+          "Con más caracteres de precisión, para afinar",
           "Con el prefijo de 4, `ezjm`, sin filtrar nada",
           "Moviendo la frontera para que el café caiga en tu celda"
         ],
-        "answer": 1,
+        "answer": 0,
         "explain": "Al otro lado de cualquier frontera puede haber un sitio cercano: con más precisión, las celdas son más pequeñas y hay más fronteras. Se busca en el bloque de 3 × 3 y se filtra por la distancia real. `ezjm` también tiene fronteras, y lee 32 veces más."
       },
       "changes": [

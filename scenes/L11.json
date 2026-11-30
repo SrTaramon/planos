@@ -156,11 +156,11 @@
         "q": "La memoria se llena y añades un quinto nodo: la regla pasa a `% 5`. ¿Qué parte de las claves cambia de nodo?",
         "options": [
           "Una de cada cinco: las que le tocan al nodo nuevo",
-          "La mitad",
           "Cuatro de cada cinco",
+          "La mitad",
           "Ninguna: las que ya estaban se quedan donde están"
         ],
-        "answer": 2,
+        "answer": 1,
         "explain": "Una clave solo se queda en su sitio si su hash da el mismo resto entre 4 y entre 5: una de cada cinco. El resto (el 80 %) pasa a buscarse en otro nodo. «Una de cada cinco» es lo mínimo necesario, no lo que hace `% N`."
       }
     },
@@ -564,11 +564,11 @@
         "q": "Ahora se cae B (en el 45). ¿Quién se queda con `luis` (30)?",
         "options": [
           "A, el anterior en el anillo",
-          "D, el siguiente en el sentido del reloj",
           "C, el último que se añadió antes de D",
+          "D, el siguiente en el sentido del reloj",
           "Nadie: luis se pierde hasta que B vuelva"
         ],
-        "answer": 1,
+        "answer": 2,
         "explain": "Cada clave es del primer nodo que encuentra en el sentido del reloj. Sin B, desde el 30 el primero es D, en el 60. Las claves no viajan hacia atrás: A no recibe nada."
       },
       "more": "| Clave | Posición | Antes | Con D |\n|---|---|---|---|\n| `ana` | 5 | A | A |\n| `luis` | 30 | B | B |\n| `marta` | 52 | C | **D** |\n| `pablo` | 70 | C | C |\n| `sara` | 93 | A (da la vuelta) | A |\n\nCon `% N`, en cambio, añadir D habría movido unas 4 de cada 5."
