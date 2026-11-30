@@ -181,6 +181,8 @@ Un paso:
 - `fail: true`: el paquete revienta al llegar, con una X. `failAt: 0.5`: revienta a mitad.
 - `rate`: paquetes por segundo (0,15-8). 1-3 es lo normal; más, para un pico.
 - `pop: true`: un destello verde al llegar (un dato que se entrega, una clave que se mueve).
+- `reverse: true`: recorre el camino al revés, del último enlace al primero (una respuesta o un aviso que
+  vuelve sin su petición).
 
 ### Predecir antes de ver (`predict`)
 

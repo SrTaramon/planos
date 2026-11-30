@@ -133,6 +133,7 @@ function checkPlan(st, w, bad) {
       if (f.back && !PACKETS.includes(f.back)) bad.push(`${fw}: back`);
       if (f.rate != null && !(f.rate > 0 && f.rate <= 8)) bad.push(`${fw}: rate 0-8`);
       if (f.failAt != null && !(f.failAt > 0 && f.failAt <= 1)) bad.push(`${fw}: failAt 0-1`);
+      if (f.reverse != null && typeof f.reverse !== 'boolean') bad.push(`${fw}: reverse true|false`);
       // Cada tramo tiene que tocar al anterior: el paquete no salta.
       let ends = null;
       for (const v of f.via) {

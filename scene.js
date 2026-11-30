@@ -303,7 +303,8 @@
       at = fwd ? l.to : l.from;
     });
     const total = segs.reduce((a, s) => a + s.len, 0);
-    return { segs, total };
+    // «reverse»: el mismo recorrido, del final al principio (una respuesta sola, sin su petición).
+    return route.f.reverse ? reversePath({ segs, total }) : { segs, total };
   }
   function pathPoint(path, dist) {
     let d = dist;
