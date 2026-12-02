@@ -63,31 +63,64 @@
     const toward = (P, Q, r) => { const l = Math.hypot(Q.x - P.x, Q.y - P.y) || 1; return { x: P.x + ((Q.x - P.x) / l) * r, y: P.y + ((Q.y - P.y) / l) * r }; };
     let P0 = toward(A, bend ? C : B, ra);
     let P2 = toward(B, bend ? C : A, rb);
-    // Una línea casi vertical no cruza los textos de sus piezas: empieza debajo del nombre, la nota y
-    // los items de la de arriba, y acaba encima del badge de la de abajo.
-    if (!bend && Math.abs(dx) < Math.abs(dy) * 0.6) {
-      const [top, bottom] = dy > 0 ? [a, b] : [b, a];
-      const T = anchor(top);
-      const Bt = anchor(bottom);
-      const y0 = Math.max(T.y + radius(top), textBottom(top));
-      const y1 = Math.min(Bt.y - radius(bottom), badgeTop(bottom));
-      if (y1 - y0 > 14) {
-        const at = (y) => ({ x: T.x + ((Bt.x - T.x) * (y - T.y)) / (Bt.y - T.y || 1), y });
-        const S = at(y0);
-        const E = at(y1);
-        if (dy > 0) { P0 = S; P2 = E; } else { P0 = E; P2 = S; }
-      }
+    // Una línea recta no cruza los textos de sus piezas: empieza al salir del nombre, la nota, los items
+    // o el badge de la suya y acaba antes de los de la otra (si queda línea que ver).
+    if (!bend) {
+      const at = (t) => ({ x: A.x + dx * t, y: A.y + dy * t });
+      let t0 = ra / len;
+      let t1 = 1 - rb / len;
+      const m = 3 / len;
+      for (const r of textRects(a)) { const [te, tx] = slab(A, dx, dy, r); if (tx > te && tx > 0 && te < 0.5) t0 = Math.max(t0, tx + m); }
+      for (const r of textRects(b)) { const [te, tx] = slab(A, dx, dy, r); if (tx > te && te < 1 && tx > 0.5) t1 = Math.min(t1, te - m); }
+      // La etiqueta del enlace no se mueve por el recorte en diagonal (así no pisa lo que ya estaba
+      // colocado); en vertical, va en medio de lo que se ve.
+      const vertical = Math.abs(dx) < Math.abs(dy) * 0.6;
+      const mid0 = { x: (P0.x + P2.x) / 2, y: (P0.y + P2.y) / 2 };
+      if ((t1 - t0) * len > 14) { P0 = at(t0); P2 = at(t1); }
+      const mid = vertical ? { x: (P0.x + P2.x) / 2, y: (P0.y + P2.y) / 2 } : mid0;
+      return { P0, P2, C: null, mid };
     }
     return { P0, P2, C: bend ? C : null };
   }
-  // Dónde acaba lo que se escribe debajo de una pieza (nombre, nota, items) y dónde empieza su badge.
-  function labelY(n) { const f = (KIND[n.kind] || KIND.service)[0]; return pos(n).y + (f === 'crowd' ? 40 : f === 'slab' ? 36 : 33); }
-  function textBottom(n) {
-    const ly = labelY(n);
-    const hasItems = Array.isArray(n.items) && n.items.length;
-    return ly + (hasItems ? (n.note ? 39 : 25) : n.note ? 21 : n.label ? 11 : -20) + 3;
+  // Los rectángulos de lo que se escribe en una pieza: el nombre, la nota y los items (debajo) y el badge
+  // (encima). Las medidas son las de nodeSvg.
+  function textRects(n) {
+    const { x, y } = pos(n);
+    const f = (KIND[n.kind] || KIND.service)[0];
+    const ly = y + (f === 'crowd' ? 40 : f === 'slab' ? 36 : 33);
+    const out = [];
+    let half = 0;
+    let bottom = ly - 11;
+    if (n.label) { half = Math.max(half, (tw(n.label, 12.5) + 16) / 2); bottom = ly + 11; }
+    let ny = ly + 16;
+    if (n.note) { half = Math.max(half, tw(n.note, 10.5, true) / 2 + 3); bottom = ny + 6; ny += 14; }
+    if (Array.isArray(n.items) && n.items.length) {
+      const items = n.items.slice(0, 4);
+      const total = items.reduce((a, t) => a + tw(t, 10, true) + 10, 0) + (items.length - 1) * 4;
+      half = Math.max(half, total / 2);
+      bottom = ny + 10;
+    }
+    if (half) out.push({ x0: x - half - 2, x1: x + half + 2, y0: ly - 11, y1: bottom + 2 });
+    if (n.load != null || n.badge) {
+      const text = n.badge || `${Math.round(Math.max(0, Math.min(1, Number(n.load))) * 100)} %`;
+      const w = tw(text, 11, true) + 16 + (n.load != null ? 36 : 0);
+      out.push({ x0: x - w / 2 - 2, x1: x + w / 2 + 2, y0: y - 52 - 11, y1: y - 52 + 11 });
+    }
+    return out;
   }
-  function badgeTop(n) { return n.badge || n.load != null ? pos(n).y - 52 - 9 - 3 : Infinity; }
+  // Por dónde entra y sale la recta A + t·(dx, dy) de un rectángulo (método de las franjas).
+  function slab(A, dx, dy, r) {
+    let te = -Infinity;
+    let tx = Infinity;
+    for (const [p, d, lo, hi] of [[A.x, dx, r.x0, r.x1], [A.y, dy, r.y0, r.y1]]) {
+      if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return [1, 0]; continue; }
+      const a = (lo - p) / d;
+      const b = (hi - p) / d;
+      te = Math.max(te, Math.min(a, b));
+      tx = Math.min(tx, Math.max(a, b));
+    }
+    return [te, tx];
+  }
   function pointAt(g, t) {
     if (!g.C) return { x: g.P0.x + (g.P2.x - g.P0.x) * t, y: g.P0.y + (g.P2.y - g.P0.y) * t };
     const u = 1 - t;
@@ -230,7 +263,7 @@
   // La etiqueta va aparte, por encima de los paquetes, para que no la tapen al pasar.
   function linkLabelSvg(l, g) {
     if (!l.label) return '';
-    const m = pointAt(g, 0.5);
+    const m = g.mid || pointAt(g, 0.5);
     return pill(fx(m.x), fx(m.y), l.label, 'link-label', 11, true);
   }
 
