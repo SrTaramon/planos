@@ -42,7 +42,8 @@ function groupsOf(f) {
   const data = JSON.parse(readFileSync(f, 'utf8'));
   const id = basename(f, '.json');
   if (!data.kind) return [{ name: id, scene: data }];
-  const out = (data.checks || []).filter((c) => c.scene).map((c, k) => ({ name: `checks-${id}-${k + 1}`, scene: { steps: [c.scene] } }));
+  // Los mini planos de las preguntas se ven más pequeños (dentro de la tarjeta, como mucho 300 px de alto).
+  const out = (data.checks || []).filter((c) => c.scene).map((c, k) => ({ name: `checks-${id}-${k + 1}`, scene: { steps: [c.scene] }, cls: 'mini-stage' }));
   for (const s of data.steps || []) if (s.plans?.length) out.push({ name: `${id}-${s.id}`, scene: { steps: s.plans }, cls: 'plan-stage' });
   if (data.final?.plans?.length) out.push({ name: `${id}-final`, scene: { steps: data.final.plans }, cls: 'plan-stage' });
   return out;
